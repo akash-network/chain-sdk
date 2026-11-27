@@ -8,8 +8,6 @@ if [ -L "${BASH_SOURCE[0]}" ]; then
 	SCRIPT_DIR=$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" >/dev/null 2>&1 && pwd)
 fi
 
-source "$SCRIPT_DIR/semver_funcs.sh"
-
 GO_ROOT=$(realpath "$SCRIPT_DIR/../go")
 
 gomod="$GO_ROOT/go.mod"
@@ -18,23 +16,28 @@ function get_gotoolchain() {
 	local gotoolchain
 	local goversion
 	local local_goversion
+	local toolfile
 
-	set +o pipefail
-	if [[ "$GOWORK" != "off" ]] && [[ -f "$GOWORK" ]]; then
-		gotoolchain=$(grep -E '^toolchain go[0-9]{1,}.[0-9]{1,}.[0-9]{1,}$' "$GOWORK" | cut -d ' ' -f 2 | tr -d '\n')
-		goversion=$(grep -E '^go [0-9]{1,}.[0-9]{1,}(.[0-9]{1,})?$' "$GOWORK" | cut -d ' ' -f 2 | tr -d '\n')
-	else
-		gotoolchain=$(grep -E '^toolchain go[0-9]{1,}.[0-9]{1,}.[0-9]{1,}$' "$gomod" | cut -d ' ' -f 2 | tr -d '\n')
-		goversion=$(grep -E '^go [0-9]{1,}.[0-9]{1,}(.[0-9]{1,})?$' "$gomod" | cut -d ' ' -f 2 | tr -d '\n')
+	toolfile=$gomod
+
+	if [[ "$GOWORK" != "off" ]] && [ -f "$GOWORK" ]; then
+		toolfile=$GOWORK
 	fi
 
-	set -o pipefail
+	gotoolchain=$(grep -E '^toolchain go[0-9]{1,}.[0-9]{1,}.[0-9]{1,}$' <"$toolfile" | cut -d ' ' -f 2 | tr -d '\n' || true)
+	goversion=$(grep -E '^go [0-9]{1,}.[0-9]{1,}(.[0-9]{1,})?$' <"$toolfile" | cut -d ' ' -f 2 | tr -d '\n' || true)
+
+	# Since Go 1.21 a two-component go line (go 1.25) names a language
+	# version, not a release; the first release of it is go1.25.0.
+	if [[ ${goversion} =~ ^1\.([0-9]+)$ ]] && ((BASH_REMATCH[1] >= 21)); then
+		goversion=${goversion}.0
+	fi
 
 	if [[ ${gotoolchain} == "" ]]; then
 		# determine go toolchain from go version in go.mod
 		if which go >/dev/null 2>&1; then
-			local_goversion=$(GOTOOLCHAIN=local go version | cut -d ' ' -f 3 | sed 's/go*//' | tr -d '\n')
-			if [[ $(command_compare "v$local_goversion" v"$goversion") -ge 0 ]]; then
+			local_goversion=$(GOTOOLCHAIN=local $SHELL -l -c "go version | cut -d ' ' -f 3 | sed 's/go*//' | tr -d '\n'")
+			if ! [[ $($SEMVER compare "v$local_goversion" v"$goversion") -ge 0 ]]; then
 				goversion=$local_goversion
 			else
 				local_goversion=
@@ -42,16 +45,13 @@ function get_gotoolchain() {
 		fi
 
 		if [[ "$local_goversion" == "" ]]; then
-			goversion=$(curl -s "https://go.dev/dl/?mode=json&include=all" \
-				| jq -r --arg regexp "^go$goversion" '.[] | select(.stable == true) | select(.version | match($regexp)) | .version' \
-				| head -n 1 \
-				| sed -e s/^go//)
+			goversion=$(curl -s "https://go.dev/dl/?mode=json&include=all" | jq -r --arg regexp "^go$goversion" '.[] | select(.stable == true) | select(.version | match($regexp)) | .version' | head -n 1 | sed -e s/^go//)
 		fi
 
-		if [[ $goversion != "" ]] && [[ $(command_compare "v$goversion" v1.21.0) -ge 0 ]]; then
+		if [[ $goversion != "" ]] && [[ $($SEMVER compare "v$goversion" v1.21.0) -ge 0 ]]; then
 			gotoolchain=go${goversion}
 		else
-			gotoolchain=go$(grep -E '^go [0-9]{1,}.[0-9]{1,}$' <"$gomod" | cut -d ' ' -f 2 | tr -d '\n').0
+			gotoolchain=go$(grep -E '^go [0-9]{1,}.[0-9]{1,}$' <"$toolfile" | cut -d ' ' -f 2 | tr -d '\n').0
 		fi
 	fi
 

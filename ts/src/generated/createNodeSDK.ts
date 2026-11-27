@@ -15,6 +15,8 @@ import type * as akash_downtimedetector_v1beta1_query from "./protos/akash/downt
 import type * as akash_epochs_v1beta1_query from "./protos/akash/epochs/v1beta1/query.ts";
 import type * as akash_escrow_v1_query from "./protos/akash/escrow/v1/query.ts";
 import type * as akash_escrow_v1_msg from "./protos/akash/escrow/v1/msg.ts";
+import type * as akash_hold_v1_query from "./protos/akash/hold/v1/query.ts";
+import type * as akash_hold_v1_paramsmsg from "./protos/akash/hold/v1/paramsmsg.ts";
 import type * as akash_market_v1beta5_query from "./protos/akash/market/v1beta5/query.ts";
 import type * as akash_market_v1beta5_bidmsg from "./protos/akash/market/v1beta5/bidmsg.ts";
 import type * as akash_market_v1beta5_leasemsg from "./protos/akash/market/v1beta5/leasemsg.ts";
@@ -52,6 +54,8 @@ export const serviceLoader= createServiceLoader([
   () => import("./protos/akash/epochs/v1beta1/query_akash.ts").then(m => m.Query),
   () => import("./protos/akash/escrow/v1/query_akash.ts").then(m => m.Query),
   () => import("./protos/akash/escrow/v1/service_akash.ts").then(m => m.Msg),
+  () => import("./protos/akash/hold/v1/query_akash.ts").then(m => m.Query),
+  () => import("./protos/akash/hold/v1/service_akash.ts").then(m => m.Msg),
   () => import("./protos/akash/market/v1beta5/query_akash.ts").then(m => m.Query),
   () => import("./protos/akash/market/v1beta5/service_akash.ts").then(m => m.Msg),
   () => import("./protos/akash/oracle/v1/query_akash.ts").then(m => m.Query),
@@ -369,99 +373,141 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
           }, { path: [12, "accountDeposit"], serviceLoader })
         }
       },
+      hold: {
+        v1: {
+          /**
+           * getParams returns the hold parameters.
+           */
+          getParams: withMetadata(async function getParams(input: DeepPartial<akash_hold_v1_query.QueryParamsRequest> = {}, options?: CallOptions) {
+            const service = await serviceLoader.loadAt(13);
+            return getClient(service).params(input, options);
+          }, { path: [13, "params"], serviceLoader }),
+          /**
+           * getPendingWallets returns the wallets whose payouts are held.
+           */
+          getPendingWallets: withMetadata(async function getPendingWallets(input: DeepPartial<akash_hold_v1_query.QueryPendingWalletsRequest>, options?: CallOptions) {
+            const service = await serviceLoader.loadAt(13);
+            return getClient(service).pendingWallets(input, options);
+          }, { path: [13, "pendingWallets"], serviceLoader }),
+          /**
+           * getBalance returns the coins held for one wallet.
+           */
+          getBalance: withMetadata(async function getBalance(input: DeepPartial<akash_hold_v1_query.QueryBalanceRequest>, options?: CallOptions) {
+            const service = await serviceLoader.loadAt(13);
+            return getClient(service).balance(input, options);
+          }, { path: [13, "balance"], serviceLoader }),
+          /**
+           * getBalances returns the coins held for every wallet.
+           */
+          getBalances: withMetadata(async function getBalances(input: DeepPartial<akash_hold_v1_query.QueryBalancesRequest>, options?: CallOptions) {
+            const service = await serviceLoader.loadAt(13);
+            return getClient(service).balances(input, options);
+          }, { path: [13, "balances"], serviceLoader }),
+          /**
+           * updateParams defines a governance operation for updating the x/hold module
+           * parameters. The authority is hard-coded to the x/gov module account.
+           *
+           * Since: akash v2.3.0
+           */
+          updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_hold_v1_paramsmsg.MsgUpdateParams>, options?: TxCallOptions) {
+            const service = await serviceLoader.loadAt(14);
+            return getMsgClient(service).updateParams(input, options);
+          }, { path: [14, "updateParams"], serviceLoader })
+        }
+      },
       market: {
         v1beta5: {
           /**
            * getOrders queries orders with filters.
            */
           getOrders: withMetadata(async function getOrders(input: DeepPartial<akash_market_v1beta5_query.QueryOrdersRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).orders(input, options);
-          }, { path: [13, "orders"], serviceLoader }),
+          }, { path: [15, "orders"], serviceLoader }),
           /**
            * getOrder queries order details.
            */
           getOrder: withMetadata(async function getOrder(input: DeepPartial<akash_market_v1beta5_query.QueryOrderRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).order(input, options);
-          }, { path: [13, "order"], serviceLoader }),
+          }, { path: [15, "order"], serviceLoader }),
           /**
            * getBids queries bids with filters.
            */
           getBids: withMetadata(async function getBids(input: DeepPartial<akash_market_v1beta5_query.QueryBidsRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).bids(input, options);
-          }, { path: [13, "bids"], serviceLoader }),
+          }, { path: [15, "bids"], serviceLoader }),
           /**
            * getBid queries bid details.
            */
           getBid: withMetadata(async function getBid(input: DeepPartial<akash_market_v1beta5_query.QueryBidRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).bid(input, options);
-          }, { path: [13, "bid"], serviceLoader }),
+          }, { path: [15, "bid"], serviceLoader }),
           /**
            * getLeases queries leases with filters.
            */
           getLeases: withMetadata(async function getLeases(input: DeepPartial<akash_market_v1beta5_query.QueryLeasesRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).leases(input, options);
-          }, { path: [13, "leases"], serviceLoader }),
+          }, { path: [15, "leases"], serviceLoader }),
           /**
            * getLease queries lease details.
            */
           getLease: withMetadata(async function getLease(input: DeepPartial<akash_market_v1beta5_query.QueryLeaseRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).lease(input, options);
-          }, { path: [13, "lease"], serviceLoader }),
+          }, { path: [15, "lease"], serviceLoader }),
           /**
            * getParams returns the total set of market parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_market_v1beta5_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(13);
+            const service = await serviceLoader.loadAt(15);
             return getClient(service).params(input, options);
-          }, { path: [13, "params"], serviceLoader }),
+          }, { path: [15, "params"], serviceLoader }),
           /**
            * createBid defines a method to create a bid given proper inputs.
            */
           createBid: withMetadata(async function createBid(input: DeepSimplify<akash_market_v1beta5_bidmsg.MsgCreateBid>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).createBid(input, options);
-          }, { path: [14, "createBid"], serviceLoader }),
+          }, { path: [16, "createBid"], serviceLoader }),
           /**
            * closeBid defines a method to close a bid given proper inputs.
            */
           closeBid: withMetadata(async function closeBid(input: DeepSimplify<akash_market_v1beta5_bidmsg.MsgCloseBid>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).closeBid(input, options);
-          }, { path: [14, "closeBid"], serviceLoader }),
+          }, { path: [16, "closeBid"], serviceLoader }),
           /**
            * withdrawLease withdraws accrued funds from the lease payment
            */
           withdrawLease: withMetadata(async function withdrawLease(input: DeepSimplify<akash_market_v1beta5_leasemsg.MsgWithdrawLease>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).withdrawLease(input, options);
-          }, { path: [14, "withdrawLease"], serviceLoader }),
+          }, { path: [16, "withdrawLease"], serviceLoader }),
           /**
            * createLease creates a new lease
            */
           createLease: withMetadata(async function createLease(input: DeepSimplify<akash_market_v1beta5_leasemsg.MsgCreateLease>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).createLease(input, options);
-          }, { path: [14, "createLease"], serviceLoader }),
+          }, { path: [16, "createLease"], serviceLoader }),
           /**
            * closeLease defines a method to close an order given proper inputs.
            */
           closeLease: withMetadata(async function closeLease(input: DeepSimplify<akash_market_v1beta5_leasemsg.MsgCloseLease>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).closeLease(input, options);
-          }, { path: [14, "closeLease"], serviceLoader }),
+          }, { path: [16, "closeLease"], serviceLoader }),
           /**
            * leaseStartReclaim initiates the reclamation window on an active lease.
            */
           leaseStartReclaim: withMetadata(async function leaseStartReclaim(input: DeepSimplify<akash_market_v1beta5_leasemsg.MsgLeaseStartReclaim>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).leaseStartReclaim(input, options);
-          }, { path: [14, "leaseStartReclaim"], serviceLoader }),
+          }, { path: [16, "leaseStartReclaim"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/market module
            * parameters. The authority is hard-coded to the x/gov module account.
@@ -469,9 +515,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * Since: akash v1.0.0
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_market_v1beta5_paramsmsg.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(14);
+            const service = await serviceLoader.loadAt(16);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [14, "updateParams"], serviceLoader })
+          }, { path: [16, "updateParams"], serviceLoader })
         }
       },
       oracle: {
@@ -480,30 +526,30 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * getPrices query prices for specific denom
            */
           getPrices: withMetadata(async function getPrices(input: DeepPartial<akash_oracle_v1_prices.QueryPricesRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(15);
+            const service = await serviceLoader.loadAt(17);
             return getClient(service).prices(input, options);
-          }, { path: [15, "prices"], serviceLoader }),
+          }, { path: [17, "prices"], serviceLoader }),
           /**
            * getParams returns the total set of oracle parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_oracle_v1_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(15);
+            const service = await serviceLoader.loadAt(17);
             return getClient(service).params(input, options);
-          }, { path: [15, "params"], serviceLoader }),
+          }, { path: [17, "params"], serviceLoader }),
           /**
            * getAggregatedPrice queries the aggregated price for a given denom.
            */
           getAggregatedPrice: withMetadata(async function getAggregatedPrice(input: DeepPartial<akash_oracle_v1_query.QueryAggregatedPriceRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(15);
+            const service = await serviceLoader.loadAt(17);
             return getClient(service).aggregatedPrice(input, options);
-          }, { path: [15, "aggregatedPrice"], serviceLoader }),
+          }, { path: [17, "aggregatedPrice"], serviceLoader }),
           /**
            * addPriceEntry adds a new price entry for a denomination from an authorized source
            */
           addPriceEntry: withMetadata(async function addPriceEntry(input: DeepSimplify<akash_oracle_v1_msgs.MsgAddPriceEntry>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(16);
+            const service = await serviceLoader.loadAt(18);
             return getMsgClient(service).addPriceEntry(input, options);
-          }, { path: [16, "addPriceEntry"], serviceLoader }),
+          }, { path: [18, "addPriceEntry"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/wasm module
            * parameters. The authority is hard-coded to the x/gov module account.
@@ -511,39 +557,39 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * Since: akash v2.0.0
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_oracle_v1_msgs.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(16);
+            const service = await serviceLoader.loadAt(18);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [16, "updateParams"], serviceLoader })
+          }, { path: [18, "updateParams"], serviceLoader })
         },
         v2: {
           /**
            * getPrices query prices for specific denom
            */
           getPrices: withMetadata(async function getPrices(input: DeepPartial<akash_oracle_v2_query.QueryPricesRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(17);
+            const service = await serviceLoader.loadAt(19);
             return getClient(service).prices(input, options);
-          }, { path: [17, "prices"], serviceLoader }),
+          }, { path: [19, "prices"], serviceLoader }),
           /**
            * getParams returns the total set of oracle parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_oracle_v2_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(17);
+            const service = await serviceLoader.loadAt(19);
             return getClient(service).params(input, options);
-          }, { path: [17, "params"], serviceLoader }),
+          }, { path: [19, "params"], serviceLoader }),
           /**
            * getAggregatedPrice queries the aggregated price for a given denom.
            */
           getAggregatedPrice: withMetadata(async function getAggregatedPrice(input: DeepPartial<akash_oracle_v2_query.QueryAggregatedPriceRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(17);
+            const service = await serviceLoader.loadAt(19);
             return getClient(service).aggregatedPrice(input, options);
-          }, { path: [17, "aggregatedPrice"], serviceLoader }),
+          }, { path: [19, "aggregatedPrice"], serviceLoader }),
           /**
            * addPriceEntry adds a new price entry for a denomination from an authorized source
            */
           addPriceEntry: withMetadata(async function addPriceEntry(input: DeepSimplify<akash_oracle_v2_msgs.MsgAddPriceEntry>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(18);
+            const service = await serviceLoader.loadAt(20);
             return getMsgClient(service).addPriceEntry(input, options);
-          }, { path: [18, "addPriceEntry"], serviceLoader }),
+          }, { path: [20, "addPriceEntry"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/oracle module
            * parameters. The authority is hard-coded to the x/gov module account.
@@ -551,9 +597,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * Since: akash v2.0.0
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_oracle_v2_msgs.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(18);
+            const service = await serviceLoader.loadAt(20);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [18, "updateParams"], serviceLoader })
+          }, { path: [20, "updateParams"], serviceLoader })
         }
       },
       provider: {
@@ -562,37 +608,37 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * getProviders queries providers
            */
           getProviders: withMetadata(async function getProviders(input: DeepPartial<akash_provider_v1beta4_query.QueryProvidersRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(19);
+            const service = await serviceLoader.loadAt(21);
             return getClient(service).providers(input, options);
-          }, { path: [19, "providers"], serviceLoader }),
+          }, { path: [21, "providers"], serviceLoader }),
           /**
            * getProvider queries provider details
            */
           getProvider: withMetadata(async function getProvider(input: DeepPartial<akash_provider_v1beta4_query.QueryProviderRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(19);
+            const service = await serviceLoader.loadAt(21);
             return getClient(service).provider(input, options);
-          }, { path: [19, "provider"], serviceLoader }),
+          }, { path: [21, "provider"], serviceLoader }),
           /**
            * createProvider defines a method that creates a provider given the proper inputs.
            */
           createProvider: withMetadata(async function createProvider(input: DeepSimplify<akash_provider_v1beta4_msg.MsgCreateProvider>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(20);
+            const service = await serviceLoader.loadAt(22);
             return getMsgClient(service).createProvider(input, options);
-          }, { path: [20, "createProvider"], serviceLoader }),
+          }, { path: [22, "createProvider"], serviceLoader }),
           /**
            * updateProvider defines a method that updates a provider given the proper inputs.
            */
           updateProvider: withMetadata(async function updateProvider(input: DeepSimplify<akash_provider_v1beta4_msg.MsgUpdateProvider>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(20);
+            const service = await serviceLoader.loadAt(22);
             return getMsgClient(service).updateProvider(input, options);
-          }, { path: [20, "updateProvider"], serviceLoader }),
+          }, { path: [22, "updateProvider"], serviceLoader }),
           /**
            * deleteProvider defines a method that deletes a provider given the proper inputs.
            */
           deleteProvider: withMetadata(async function deleteProvider(input: DeepSimplify<akash_provider_v1beta4_msg.MsgDeleteProvider>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(20);
+            const service = await serviceLoader.loadAt(22);
             return getMsgClient(service).deleteProvider(input, options);
-          }, { path: [20, "deleteProvider"], serviceLoader })
+          }, { path: [22, "deleteProvider"], serviceLoader })
         }
       },
       sink: {
@@ -601,9 +647,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * getTransfer returns immutable data and retained settlement evidence for one ID.
            */
           getTransfer: withMetadata(async function getTransfer(input: DeepPartial<akash_sink_v1_query.QueryTransferRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).transfer(input, options);
-          }, { path: [21, "transfer"], serviceLoader }),
+          }, { path: [23, "transfer"], serviceLoader }),
           /**
            * getTransfers lists one owner's transfers, one status bucket, or the global
            * chronological history. Pagination keys are opaque server cursors: pass
@@ -613,117 +659,117 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * total is the number of transfers in the returned page.
            */
           getTransfers: withMetadata(async function getTransfers(input: DeepPartial<akash_sink_v1_query.QueryTransfersRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).transfers(input, options);
-          }, { path: [21, "transfers"], serviceLoader }),
+          }, { path: [23, "transfers"], serviceLoader }),
           /**
            * getDisputes lists all held transfers, including terminal conflicts, with
            * standard key pagination.
            */
           getDisputes: withMetadata(async function getDisputes(input: DeepPartial<akash_sink_v1_query.QueryDisputesRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).disputes(input, options);
-          }, { path: [21, "disputes"], serviceLoader }),
+          }, { path: [23, "disputes"], serviceLoader }),
           /**
            * getAccount returns usage normalized to the current sending epoch without a write.
            */
           getAccount: withMetadata(async function getAccount(input: DeepPartial<akash_sink_v1_query.QueryAccountRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).account(input, options);
-          }, { path: [21, "account"], serviceLoader }),
+          }, { path: [23, "account"], serviceLoader }),
           /**
            * getState returns financial totals, the native "day" epoch with send and refund
            * usage, and the refund queue head. Params and Reporters return the
            * parameters and reporter policies.
            */
           getState: withMetadata(async function getState(input: DeepPartial<akash_sink_v1_query.QueryStateRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).state(input, options);
-          }, { path: [21, "state"], serviceLoader }),
+          }, { path: [23, "state"], serviceLoader }),
           /**
            * getParams returns the module parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_sink_v1_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).params(input, options);
-          }, { path: [21, "params"], serviceLoader }),
+          }, { path: [23, "params"], serviceLoader }),
           /**
            * getReporters returns reporter policies selected by version.
            */
           getReporters: withMetadata(async function getReporters(input: DeepPartial<akash_sink_v1_query.QueryReportersRequest>, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(21);
+            const service = await serviceLoader.loadAt(23);
             return getClient(service).reporters(input, options);
-          }, { path: [21, "reporters"], serviceLoader }),
+          }, { path: [23, "reporters"], serviceLoader }),
           /**
            * sink locks uakt and allocates a composite transfer ID.
            */
           sink: withMetadata(async function sink(input: DeepSimplify<akash_sink_v1_msgs.MsgSink>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).sink(input, options);
-          }, { path: [22, "sink"], serviceLoader }),
+          }, { path: [24, "sink"], serviceLoader }),
           /**
            * updateParams updates governed parameters while preserving consumed capacity.
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_sink_v1_msgs.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [22, "updateParams"], serviceLoader }),
+          }, { path: [24, "updateParams"], serviceLoader }),
           /**
            * requestVoid creates an immutable governance void order; it does not authorize a refund.
            */
           requestVoid: withMetadata(async function requestVoid(input: DeepSimplify<akash_sink_v1_msgs.MsgRequestVoid>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).requestVoid(input, options);
-          }, { path: [22, "requestVoid"], serviceLoader }),
+          }, { path: [24, "requestVoid"], serviceLoader }),
           /**
            * reportOutcome records a report for the current policy and exact settlement round.
            */
           reportOutcome: withMetadata(async function reportOutcome(input: DeepSimplify<akash_sink_v1_msgs.MsgReportOutcome>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).reportOutcome(input, options);
-          }, { path: [22, "reportOutcome"], serviceLoader }),
+          }, { path: [24, "reportOutcome"], serviceLoader }),
           /**
            * vetoVoid holds an unpaid refund authorization for governance.
            */
           vetoVoid: withMetadata(async function vetoVoid(input: DeepSimplify<akash_sink_v1_msgs.MsgVetoVoid>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).vetoVoid(input, options);
-          }, { path: [22, "vetoVoid"], serviceLoader }),
+          }, { path: [24, "vetoVoid"], serviceLoader }),
           /**
            * restartTransfer starts the next round of an unpaid transfer.
            */
           restartTransfer: withMetadata(async function restartTransfer(input: DeepSimplify<akash_sink_v1_msgs.MsgRestartTransfer>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).restartTransfer(input, options);
-          }, { path: [22, "restartTransfer"], serviceLoader }),
+          }, { path: [24, "restartTransfer"], serviceLoader }),
           /**
            * confirmMint records governance mint evidence in the next settlement round.
            */
           confirmMint: withMetadata(async function confirmMint(input: DeepSimplify<akash_sink_v1_msgs.MsgConfirmMint>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).confirmMint(input, options);
-          }, { path: [22, "confirmMint"], serviceLoader }),
+          }, { path: [24, "confirmMint"], serviceLoader }),
           /**
            * confirmVoid records governance void evidence or resolves a paid transfer dispute.
            */
           confirmVoid: withMetadata(async function confirmVoid(input: DeepSimplify<akash_sink_v1_msgs.MsgConfirmVoid>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).confirmVoid(input, options);
-          }, { path: [22, "confirmVoid"], serviceLoader }),
+          }, { path: [24, "confirmVoid"], serviceLoader }),
           /**
            * finalizeRefund pays the eligible queue head once to its original owner.
            */
           finalizeRefund: withMetadata(async function finalizeRefund(input: DeepSimplify<akash_sink_v1_msgs.MsgFinalizeRefund>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).finalizeRefund(input, options);
-          }, { path: [22, "finalizeRefund"], serviceLoader }),
+          }, { path: [24, "finalizeRefund"], serviceLoader }),
           /**
            * guardianPause disables deposits, refunds or both.
            */
           guardianPause: withMetadata(async function guardianPause(input: DeepSimplify<akash_sink_v1_msgs.MsgGuardianPause>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(22);
+            const service = await serviceLoader.loadAt(24);
             return getMsgClient(service).guardianPause(input, options);
-          }, { path: [22, "guardianPause"], serviceLoader })
+          }, { path: [24, "guardianPause"], serviceLoader })
         }
       },
       take: {
@@ -732,9 +778,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * getParams returns the total set of take parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_take_v1_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(23);
+            const service = await serviceLoader.loadAt(25);
             return getClient(service).params(input, options);
-          }, { path: [23, "params"], serviceLoader }),
+          }, { path: [25, "params"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/market module
            * parameters. The authority is hard-coded to the x/gov module account.
@@ -742,9 +788,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * Since: akash v1.0.0
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_take_v1_paramsmsg.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(24);
+            const service = await serviceLoader.loadAt(26);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [24, "updateParams"], serviceLoader })
+          }, { path: [26, "updateParams"], serviceLoader })
         }
       },
       wasm: {
@@ -753,9 +799,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * getParams returns the total set of wasm parameters.
            */
           getParams: withMetadata(async function getParams(input: DeepPartial<akash_wasm_v1_query.QueryParamsRequest> = {}, options?: CallOptions) {
-            const service = await serviceLoader.loadAt(25);
+            const service = await serviceLoader.loadAt(27);
             return getClient(service).params(input, options);
-          }, { path: [25, "params"], serviceLoader }),
+          }, { path: [27, "params"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/wasm module
            * parameters. The authority is hard-coded to the x/gov module account.
@@ -763,9 +809,9 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
            * Since: akash v2.0.0
            */
           updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_wasm_v1_paramsmsg.MsgUpdateParams>, options?: TxCallOptions) {
-            const service = await serviceLoader.loadAt(26);
+            const service = await serviceLoader.loadAt(28);
             return getMsgClient(service).updateParams(input, options);
-          }, { path: [26, "updateParams"], serviceLoader })
+          }, { path: [28, "updateParams"], serviceLoader })
         }
       }
     }
