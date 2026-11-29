@@ -330,6 +330,42 @@
  - [akash/escrow/v1/service.proto](#akash/escrow/v1/service.proto)
      - [Msg](#akash.escrow.v1.Msg)
    
+ - [akash/hold/v1/types.proto](#akash/hold/v1/types.proto)
+     - [Balance](#akash.hold.v1.Balance)
+   
+     - [Source](#akash.hold.v1.Source)
+   
+ - [akash/hold/v1/events.proto](#akash/hold/v1/events.proto)
+     - [EventFundsHeld](#akash.hold.v1.EventFundsHeld)
+     - [EventHoldFailed](#akash.hold.v1.EventHoldFailed)
+     - [EventPendingWalletAdded](#akash.hold.v1.EventPendingWalletAdded)
+     - [EventWithdrawAddressReset](#akash.hold.v1.EventWithdrawAddressReset)
+   
+ - [akash/hold/v1/params.proto](#akash/hold/v1/params.proto)
+     - [Params](#akash.hold.v1.Params)
+   
+ - [akash/hold/v1/genesis.proto](#akash/hold/v1/genesis.proto)
+     - [GenesisState](#akash.hold.v1.GenesisState)
+   
+ - [akash/hold/v1/paramsmsg.proto](#akash/hold/v1/paramsmsg.proto)
+     - [MsgUpdateParams](#akash.hold.v1.MsgUpdateParams)
+     - [MsgUpdateParamsResponse](#akash.hold.v1.MsgUpdateParamsResponse)
+   
+ - [akash/hold/v1/query.proto](#akash/hold/v1/query.proto)
+     - [QueryBalanceRequest](#akash.hold.v1.QueryBalanceRequest)
+     - [QueryBalanceResponse](#akash.hold.v1.QueryBalanceResponse)
+     - [QueryBalancesRequest](#akash.hold.v1.QueryBalancesRequest)
+     - [QueryBalancesResponse](#akash.hold.v1.QueryBalancesResponse)
+     - [QueryParamsRequest](#akash.hold.v1.QueryParamsRequest)
+     - [QueryParamsResponse](#akash.hold.v1.QueryParamsResponse)
+     - [QueryPendingWalletsRequest](#akash.hold.v1.QueryPendingWalletsRequest)
+     - [QueryPendingWalletsResponse](#akash.hold.v1.QueryPendingWalletsResponse)
+   
+     - [Query](#akash.hold.v1.Query)
+   
+ - [akash/hold/v1/service.proto](#akash/hold/v1/service.proto)
+     - [Msg](#akash.hold.v1.Msg)
+   
  - [akash/market/v1/bid.proto](#akash/market/v1/bid.proto)
      - [BidID](#akash.market.v1.BidID)
    
@@ -4609,6 +4645,420 @@ Example: "akash1..." |
  | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
  | ----------- | ------------ | ------------- | ------------| ------- | -------- |
  | `AccountDeposit` | [MsgAccountDeposit](#akash.escrow.v1.MsgAccountDeposit) | [MsgAccountDepositResponse](#akash.escrow.v1.MsgAccountDepositResponse) | AccountDeposit deposits more funds into the escrow account. | |
+ 
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/types.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/types.proto
+ 
+
+ 
+ <a name="akash.hold.v1.Balance"></a>
+
+ ### Balance
+ Balance is the amount held for one wallet.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `address` | [string](#string) |  | Address is the wallet the coins are held for. |
+ | `coins` | [cosmos.base.v1beta1.Coin](#cosmos.base.v1beta1.Coin) | repeated | Coins is the amount held. |
+ 
+ 
+
+ 
+
+  <!-- end messages -->
+
+ 
+ <a name="akash.hold.v1.Source"></a>
+
+ ### Source
+ Source names the payout that sent coins to the hold module account.
+
+ | Name | Number | Description |
+ | ---- | ------ | ----------- |
+ | SOURCE_UNSPECIFIED | 0 | No source was supplied. |
+ | SOURCE_UNBONDING | 1 | A completed unbonding of the wallet's stake. |
+ | SOURCE_DISTRIBUTION | 2 | A distribution payout: rewards, commission or a community-pool spend. |
+ 
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/events.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/events.proto
+ 
+
+ 
+ <a name="akash.hold.v1.EventFundsHeld"></a>
+
+ ### EventFundsHeld
+ EventFundsHeld is emitted when coins meant for a pending wallet move to the
+hold module account.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `wallet` | [string](#string) |  | Wallet is the pending wallet the coins are held for. |
+ | `amount` | [cosmos.base.v1beta1.Coin](#cosmos.base.v1beta1.Coin) | repeated | Amount is the coins held. |
+ | `source` | [Source](#akash.hold.v1.Source) |  | Source is the payout the coins came from. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.EventHoldFailed"></a>
+
+ ### EventHoldFailed
+ EventHoldFailed is emitted when the unbonded coins of a pending wallet could
+not be moved to the hold module account. The coins stay in the wallet.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `wallet` | [string](#string) |  | Wallet is the delegator as staking reported it; it may be empty or malformed when the staking event itself was. |
+ | `amount` | [cosmos.base.v1beta1.Coin](#cosmos.base.v1beta1.Coin) | repeated | Amount is the coins that were not moved, when they could be parsed. |
+ | `reason` | [string](#string) |  | Reason describes the failure. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.EventPendingWalletAdded"></a>
+
+ ### EventPendingWalletAdded
+ EventPendingWalletAdded is emitted when a wallet joins the pending list.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `wallet` | [string](#string) |  | Wallet is the wallet added. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.EventWithdrawAddressReset"></a>
+
+ ### EventWithdrawAddressReset
+ EventWithdrawAddressReset is emitted when a wallet joining the pending list
+had a custom withdraw address, which is cleared so its rewards go to the
+wallet itself.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `wallet` | [string](#string) |  | Wallet is the pending wallet. |
+ | `previous` | [string](#string) |  | Previous is the withdraw address that was cleared. |
+ 
+ 
+
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/params.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/params.proto
+ 
+
+ 
+ <a name="akash.hold.v1.Params"></a>
+
+ ### Params
+ Params defines the parameters for the x/hold package.
+
+ 
+
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/genesis.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/genesis.proto
+ 
+
+ 
+ <a name="akash.hold.v1.GenesisState"></a>
+
+ ### GenesisState
+ GenesisState stores the hold module state.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `params` | [Params](#akash.hold.v1.Params) |  | Params holds parameters of the genesis of hold. |
+ | `pending_wallets` | [string](#string) | repeated | PendingWallets lists the wallets whose staking and distribution payouts are held. |
+ | `balances` | [Balance](#akash.hold.v1.Balance) | repeated | Balances lists the coins held for each wallet. |
+ 
+ 
+
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/paramsmsg.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/paramsmsg.proto
+ 
+
+ 
+ <a name="akash.hold.v1.MsgUpdateParams"></a>
+
+ ### MsgUpdateParams
+ MsgUpdateParams is the Msg/UpdateParams request type.
+
+Since: akash v2.3.0
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `authority` | [string](#string) |  | authority is the address of the governance account. |
+ | `params` | [Params](#akash.hold.v1.Params) |  | params defines the x/hold parameters to update.
+
+NOTE: All parameters must be supplied. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.MsgUpdateParamsResponse"></a>
+
+ ### MsgUpdateParamsResponse
+ MsgUpdateParamsResponse defines the response structure for executing a
+MsgUpdateParams message.
+
+Since: akash v2.3.0
+
+ 
+
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/query.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/query.proto
+ 
+
+ 
+ <a name="akash.hold.v1.QueryBalanceRequest"></a>
+
+ ### QueryBalanceRequest
+ QueryBalanceRequest selects one wallet.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `address` | [string](#string) |  |  |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryBalanceResponse"></a>
+
+ ### QueryBalanceResponse
+ QueryBalanceResponse returns the coins held for a wallet and whether its
+payouts are held. A wallet with nothing held has empty coins.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `balance` | [Balance](#akash.hold.v1.Balance) |  |  |
+ | `pending` | [bool](#bool) |  |  |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryBalancesRequest"></a>
+
+ ### QueryBalancesRequest
+ QueryBalancesRequest selects a page of held balances.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `pagination` | [cosmos.base.query.v1beta1.PageRequest](#cosmos.base.query.v1beta1.PageRequest) |  |  |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryBalancesResponse"></a>
+
+ ### QueryBalancesResponse
+ QueryBalancesResponse returns held balances in key order.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `balances` | [Balance](#akash.hold.v1.Balance) | repeated |  |
+ | `pagination` | [cosmos.base.query.v1beta1.PageResponse](#cosmos.base.query.v1beta1.PageResponse) |  |  |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryParamsRequest"></a>
+
+ ### QueryParamsRequest
+ QueryParamsRequest is the request type for the Query/Params RPC method.
+
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryParamsResponse"></a>
+
+ ### QueryParamsResponse
+ QueryParamsResponse is the response type for the Query/Params RPC method.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `params` | [Params](#akash.hold.v1.Params) |  | params defines the parameters of the module. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryPendingWalletsRequest"></a>
+
+ ### QueryPendingWalletsRequest
+ QueryPendingWalletsRequest selects a page of pending wallets.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `pagination` | [cosmos.base.query.v1beta1.PageRequest](#cosmos.base.query.v1beta1.PageRequest) |  |  |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.QueryPendingWalletsResponse"></a>
+
+ ### QueryPendingWalletsResponse
+ QueryPendingWalletsResponse returns pending wallets in key order.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `wallets` | [string](#string) | repeated |  |
+ | `pagination` | [cosmos.base.query.v1beta1.PageResponse](#cosmos.base.query.v1beta1.PageResponse) |  |  |
+ 
+ 
+
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+ 
+ <a name="akash.hold.v1.Query"></a>
+
+ ### Query
+ Query defines the gRPC querier service of the hold package.
+
+ | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
+ | ----------- | ------------ | ------------- | ------------| ------- | -------- |
+ | `Params` | [QueryParamsRequest](#akash.hold.v1.QueryParamsRequest) | [QueryParamsResponse](#akash.hold.v1.QueryParamsResponse) | Params returns the hold parameters. | GET|/akash/hold/v1/params|
+ | `PendingWallets` | [QueryPendingWalletsRequest](#akash.hold.v1.QueryPendingWalletsRequest) | [QueryPendingWalletsResponse](#akash.hold.v1.QueryPendingWalletsResponse) | PendingWallets returns the wallets whose payouts are held. | GET|/akash/hold/v1/pending_wallets|
+ | `Balance` | [QueryBalanceRequest](#akash.hold.v1.QueryBalanceRequest) | [QueryBalanceResponse](#akash.hold.v1.QueryBalanceResponse) | Balance returns the coins held for one wallet. | GET|/akash/hold/v1/balances/{address}|
+ | `Balances` | [QueryBalancesRequest](#akash.hold.v1.QueryBalancesRequest) | [QueryBalancesResponse](#akash.hold.v1.QueryBalancesResponse) | Balances returns the coins held for every wallet. | GET|/akash/hold/v1/balances|
+ 
+  <!-- end services -->
+
+ 
+ 
+ <a name="akash/hold/v1/service.proto"></a>
+ <p align="right"><a href="#top">Top</a></p>
+
+ ## akash/hold/v1/service.proto
+ 
+
+  <!-- end messages -->
+
+  <!-- end enums -->
+
+  <!-- end HasExtensions -->
+
+ 
+ <a name="akash.hold.v1.Msg"></a>
+
+ ### Msg
+ Msg defines the take Msg service
+
+ | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
+ | ----------- | ------------ | ------------- | ------------| ------- | -------- |
+ | `UpdateParams` | [MsgUpdateParams](#akash.hold.v1.MsgUpdateParams) | [MsgUpdateParamsResponse](#akash.hold.v1.MsgUpdateParamsResponse) | UpdateParams defines a governance operation for updating the x/hold module parameters. The authority is hard-coded to the x/gov module account.
+
+Since: akash v2.3.0 | |
  
   <!-- end services -->
 

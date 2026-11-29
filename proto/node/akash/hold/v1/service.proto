@@ -1,0 +1,18 @@
+syntax = "proto3";
+package akash.hold.v1;
+
+import "cosmos/msg/v1/msg.proto";
+
+import "akash/hold/v1/paramsmsg.proto";
+
+option go_package = "pkg.akt.dev/go/node/hold/v1";
+
+// Msg defines the take Msg service
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // UpdateParams defines a governance operation for updating the x/hold module
+  // parameters. The authority is hard-coded to the x/gov module account.
+  //
+  // Since: akash v2.3.0
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}

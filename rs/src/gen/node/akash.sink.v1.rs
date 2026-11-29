@@ -4,172 +4,171 @@
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Id {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub owner: ::prost::alloc::string::String,
     /// Positive creating block height; genesis imports require a later initial_height.
-    #[prost(int64, tag = "2")]
+    #[prost(int64, tag="2")]
     pub height: i64,
     /// Positive globally allocated sequence within the creating block.
-    #[prost(uint64, tag = "3")]
+    #[prost(uint64, tag="3")]
     pub sequence: u64,
 }
 /// SettlementID keys the canonical settlement by financial status, then transfer ID.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SettlementId {
-    #[prost(enumeration = "Status", tag = "1")]
+    #[prost(enumeration="Status", tag="1")]
     pub status: i32,
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub owner: ::prost::alloc::string::String,
-    #[prost(int64, tag = "3")]
+    #[prost(int64, tag="3")]
     pub height: i64,
     /// sequence disambiguate multiple entries at the same height
-    #[prost(uint64, tag = "4")]
+    #[prost(uint64, tag="4")]
     pub sequence: u64,
 }
 /// RecordData is the immutable transfer payload proven on Solana.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecordData {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub dest: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
 }
 /// SettlementData retains authorization evidence; financial status exists only in its key.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SettlementData {
-    #[prost(enumeration = "Hold", tag = "1")]
+    #[prost(enumeration="Hold", tag="1")]
     pub hold: i32,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub round: u64,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub policy: ::core::option::Option<ReporterPolicy>,
-    #[prost(message, repeated, tag = "4")]
+    #[prost(message, repeated, tag="4")]
     pub votes: ::prost::alloc::vec::Vec<Vote>,
-    #[prost(int64, tag = "5")]
+    #[prost(int64, tag="5")]
     pub challenge_end: i64,
-    #[prost(message, optional, tag = "6")]
+    #[prost(message, optional, tag="6")]
     pub governance_observation: ::core::option::Option<Observation>,
-    #[prost(string, tag = "7")]
+    #[prost(string, tag="7")]
     pub veto_by: ::prost::alloc::string::String,
-    #[prost(string, tag = "8")]
+    #[prost(string, tag="8")]
     pub veto_reason: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "9")]
+    #[prost(message, optional, tag="9")]
     pub void_authorization: ::core::option::Option<VoidAuthorization>,
     /// Zero identifies governance; positive versions authenticate reporter vetoes.
-    #[prost(uint64, tag = "10")]
+    #[prost(uint64, tag="10")]
     pub veto_policy_version: u64,
 }
 /// VoidAuthorization permanently records the governance order, not Solana execution.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct VoidAuthorization {
-    #[prost(int64, tag = "1")]
+    #[prost(int64, tag="1")]
     pub requested_height: i64,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub requested_round: u64,
 }
 /// TransferState is the complete public query aggregate.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TransferState {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub data: ::core::option::Option<RecordData>,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub settlement: ::core::option::Option<SettlementData>,
-    #[prost(enumeration = "Status", tag = "4")]
+    #[prost(enumeration="Status", tag="4")]
     pub status: i32,
 }
 /// AccountUsage counts lifetime deposits and deposits within the native "day" last_epoch.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AccountUsage {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub total_sent: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub epoch_sent: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(int64, tag = "3")]
+    #[prost(int64, tag="3")]
     pub last_epoch: i64,
 }
 /// EpochUsage preserves raw consumption for a native "day" epoch number.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EpochUsage {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub epoch: u64,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
 }
 /// Totals counts each financial status exactly once, regardless of holds.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Totals {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub pending_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub pending_count: u64,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub minted_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "4")]
+    #[prost(uint64, tag="4")]
     pub minted_count: u64,
-    #[prost(message, optional, tag = "5")]
+    #[prost(message, optional, tag="5")]
     pub voided_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "6")]
+    #[prost(uint64, tag="6")]
     pub voided_count: u64,
-    #[prost(message, optional, tag = "7")]
-    pub refund_pending_amount:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "8")]
+    #[prost(message, optional, tag="7")]
+    pub refund_pending_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(uint64, tag="8")]
     pub refund_pending_count: u64,
-    #[prost(message, optional, tag = "9")]
+    #[prost(message, optional, tag="9")]
     pub refunded_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "10")]
+    #[prost(uint64, tag="10")]
     pub refunded_count: u64,
 }
 /// SolanaEvidence validates evidence format, not Solana finality.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SolanaEvidence {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub slot: u64,
-    #[prost(bytes = "bytes", tag = "2")]
+    #[prost(bytes="bytes", tag="2")]
     pub transaction_signature: ::prost::bytes::Bytes,
 }
 /// Observation binds one outcome to its Solana evidence.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Observation {
-    #[prost(enumeration = "Outcome", tag = "1")]
+    #[prost(enumeration="Outcome", tag="1")]
     pub outcome: i32,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub slot: u64,
-    #[prost(bytes = "bytes", tag = "3")]
+    #[prost(bytes="bytes", tag="3")]
     pub transaction_signature: ::prost::bytes::Bytes,
 }
 /// Vote retains the policy version under which its reporter was authorized.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Vote {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub reporter: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub observation: ::core::option::Option<Observation>,
-    #[prost(uint64, tag = "3")]
+    #[prost(uint64, tag="3")]
     pub policy_version: u64,
 }
 /// ReporterPolicy is an immutable version of the reporter authorization rule.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReporterPolicy {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub version: u64,
-    #[prost(string, repeated, tag = "2")]
+    #[prost(string, repeated, tag="2")]
     pub members: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub threshold: ::prost::alloc::string::String,
 }
 /// Outcome is the finalized Solana result asserted by an observer.
@@ -355,19 +354,19 @@ impl DestType {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventTransferCreated {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Sender is the Akash account that deposited the AKT.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub sender: ::prost::alloc::string::String,
     /// Recipient is the Solana address, base58, that receives the minted AKT.
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub recipient: ::prost::alloc::string::String,
     /// Amount is the locked AKT.
-    #[prost(message, optional, tag = "4")]
+    #[prost(message, optional, tag="4")]
     pub amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
     /// Height is the block height that committed the record.
-    #[prost(int64, tag = "5")]
+    #[prost(int64, tag="5")]
     pub height: i64,
 }
 /// EventVoidOrdered is emitted when governance orders a transfer voided.
@@ -375,7 +374,7 @@ pub struct EventTransferCreated {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventVoidOrdered {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
 }
 /// EventOutcomeReported is emitted when a reporter records what happened to a
@@ -384,13 +383,13 @@ pub struct EventVoidOrdered {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventOutcomeReported {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Reporter is the reporter account that sent the report.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub reporter: ::prost::alloc::string::String,
     /// Outcome is the reported Solana outcome.
-    #[prost(enumeration = "Outcome", tag = "3")]
+    #[prost(enumeration="Outcome", tag="3")]
     pub outcome: i32,
 }
 /// EventReportConflict is emitted when a report contradicts the reporter's
@@ -399,10 +398,10 @@ pub struct EventOutcomeReported {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventReportConflict {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Reporter is the reporter account whose report conflicted.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub reporter: ::prost::alloc::string::String,
 }
 /// EventMintConfirmed is emitted when reporters confirm that Solana minted a
@@ -411,7 +410,7 @@ pub struct EventReportConflict {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventMintConfirmed {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
 }
 /// EventVoidConfirmed is emitted when reporters confirm that Solana voided a
@@ -420,10 +419,10 @@ pub struct EventMintConfirmed {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventVoidConfirmed {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// ChallengeEnd is when the refund becomes payable unless vetoed.
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub challenge_end: ::core::option::Option<::pbjson_types::Timestamp>,
 }
 /// EventVoidVetoed is emitted when a reporter vetoes a confirmed void during
@@ -432,13 +431,13 @@ pub struct EventVoidConfirmed {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventVoidVetoed {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Signer is the reporter account that vetoed.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub signer: ::prost::alloc::string::String,
     /// Reason is the veto reason.
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub reason: ::prost::alloc::string::String,
 }
 /// EventTransferResolved is emitted when governance resolves a held transfer.
@@ -446,13 +445,13 @@ pub struct EventVoidVetoed {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventTransferResolved {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Decision is the governance decision.
-    #[prost(enumeration = "Decision", tag = "2")]
+    #[prost(enumeration="Decision", tag="2")]
     pub decision: i32,
     /// Reason is the governance reason.
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub reason: ::prost::alloc::string::String,
 }
 /// EventTransferRefunded is emitted when a voided transfer's AKT is returned to
@@ -461,13 +460,13 @@ pub struct EventTransferResolved {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventTransferRefunded {
     /// ID is the transfer record identifier.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
     /// Sender is the original sender, who receives the refund.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub sender: ::prost::alloc::string::String,
     /// Amount is the refunded AKT.
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
 }
 /// EventGuardianPaused is emitted when the pause guardian turns deposits,
@@ -476,19 +475,19 @@ pub struct EventTransferRefunded {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventGuardianPaused {
     /// Guardian is the pause guardian account.
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub guardian: ::prost::alloc::string::String,
     /// Deposits is set when the pause requested deposits off.
-    #[prost(bool, tag = "2")]
+    #[prost(bool, tag="2")]
     pub deposits: bool,
     /// Refunds is set when the pause requested refunds off.
-    #[prost(bool, tag = "3")]
+    #[prost(bool, tag="3")]
     pub refunds: bool,
     /// Enabled is whether deposits are enabled after the pause.
-    #[prost(bool, tag = "4")]
+    #[prost(bool, tag="4")]
     pub enabled: bool,
     /// RefundsEnabled is whether refunds are enabled after the pause.
-    #[prost(bool, tag = "5")]
+    #[prost(bool, tag="5")]
     pub refunds_enabled: bool,
 }
 /// EventPreexistingBalanceMoved is emitted at installation when the sink
@@ -497,38 +496,37 @@ pub struct EventGuardianPaused {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventPreexistingBalanceMoved {
     /// Amount is the balance moved.
-    #[prost(message, repeated, tag = "1")]
+    #[prost(message, repeated, tag="1")]
     pub amount: ::prost::alloc::vec::Vec<super::super::super::cosmos::base::v1beta1::Coin>,
     /// Recipient is the community pool's module account.
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub recipient: ::prost::alloc::string::String,
 }
 /// EventTotalsUpdated records the five financial populations and normalized refund usage.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EventTotalsUpdated {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub pending_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub pending_count: u64,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub minted_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "4")]
+    #[prost(uint64, tag="4")]
     pub minted_count: u64,
-    #[prost(message, optional, tag = "5")]
+    #[prost(message, optional, tag="5")]
     pub voided_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "6")]
+    #[prost(uint64, tag="6")]
     pub voided_count: u64,
-    #[prost(message, optional, tag = "7")]
-    pub refund_pending_amount:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "8")]
+    #[prost(message, optional, tag="7")]
+    pub refund_pending_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(uint64, tag="8")]
     pub refund_pending_count: u64,
-    #[prost(message, optional, tag = "9")]
+    #[prost(message, optional, tag="9")]
     pub refunded_amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(uint64, tag = "10")]
+    #[prost(uint64, tag="10")]
     pub refunded_count: u64,
-    #[prost(message, optional, tag = "11")]
+    #[prost(message, optional, tag="11")]
     pub refunded_in_epoch: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
 }
 /// Params configures uakt transfer limits, reporter settlement and refunds.
@@ -537,85 +535,81 @@ pub struct EventTotalsUpdated {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Params {
     /// Enabled permits deposits. Refunds are controlled independently.
-    #[prost(bool, tag = "1")]
+    #[prost(bool, tag="1")]
     pub enabled: bool,
-    #[prost(message, optional, tag = "2")]
-    pub min_amount_per_transfer:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(message, optional, tag = "3")]
-    pub max_amount_per_transfer:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(message, optional, tag = "4")]
-    pub max_transfer_amount_per_epoch:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(message, optional, tag="2")]
+    pub min_amount_per_transfer: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(message, optional, tag="3")]
+    pub max_amount_per_transfer: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(message, optional, tag="4")]
+    pub max_transfer_amount_per_epoch: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
     /// zero means no limit
-    #[prost(message, optional, tag = "5")]
-    pub max_epoch_amount_per_account:
-        ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(message, optional, tag = "6")]
+    #[prost(message, optional, tag="5")]
+    pub max_epoch_amount_per_account: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
+    #[prost(message, optional, tag="6")]
     pub max_epoch_refund: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
     /// list governance approved akash addresses that monitor and report state of the
     /// mint/void from solana to akash
-    #[prost(string, repeated, tag = "7")]
+    #[prost(string, repeated, tag="7")]
     pub reporters: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Ratio between zero and one. Quorum is ceil(r*n) and must exceed two thirds of the members.
-    #[prost(string, tag = "8")]
+    #[prost(string, tag="8")]
     pub reporters_threshold: ::prost::alloc::string::String,
     /// At most 9223372035.999999999 seconds, the pinned native Amino signing limit.
-    #[prost(message, optional, tag = "9")]
+    #[prost(message, optional, tag="9")]
     pub reporter_challenge_period: ::core::option::Option<::pbjson_types::Duration>,
     /// Canonical base58 vault addresses exempt only from the recipient curve check.
-    #[prost(string, repeated, tag = "10")]
+    #[prost(string, repeated, tag="10")]
     pub allowed_destination_vaults: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(bool, tag = "11")]
+    #[prost(bool, tag="11")]
     pub refunds_enabled: bool,
     /// Bech32 account that may only disable deposits and refunds. Empty means none.
-    #[prost(string, tag = "12")]
+    #[prost(string, tag="12")]
     pub pause_guardian: ::prost::alloc::string::String,
 }
 /// GenesisAccount preserves one owner's lifetime and raw epoch usage.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GenesisAccount {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub owner: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub usage: ::core::option::Option<AccountUsage>,
 }
 /// GenesisRecord preserves the immutable record and complete canonical settlement key.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GenesisRecord {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub data: ::core::option::Option<RecordData>,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub settlement: ::core::option::Option<SettlementData>,
-    #[prost(enumeration = "Status", tag = "5")]
+    #[prost(enumeration="Status", tag="5")]
     pub status: i32,
 }
 /// GenesisState exports the complete sink state.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GenesisState {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub params: ::core::option::Option<Params>,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub totals: ::core::option::Option<Totals>,
-    #[prost(uint64, tag = "3")]
+    #[prost(uint64, tag="3")]
     pub policy_sequence: u64,
     /// Current policy and every additional policy referenced by retained evidence.
-    #[prost(message, repeated, tag = "4")]
+    #[prost(message, repeated, tag="4")]
     pub policies: ::prost::alloc::vec::Vec<ReporterPolicy>,
-    #[prost(message, optional, tag = "5")]
+    #[prost(message, optional, tag="5")]
     pub send_usage: ::core::option::Option<EpochUsage>,
-    #[prost(message, optional, tag = "6")]
+    #[prost(message, optional, tag="6")]
     pub refund_usage: ::core::option::Option<EpochUsage>,
-    #[prost(message, repeated, tag = "7")]
+    #[prost(message, repeated, tag="7")]
     pub records: ::prost::alloc::vec::Vec<GenesisRecord>,
     /// One record per owner, including any retained empty usage records.
-    #[prost(message, repeated, tag = "8")]
+    #[prost(message, repeated, tag="8")]
     pub accounts: ::prost::alloc::vec::Vec<GenesisAccount>,
 }
 /// MsgSink locks AKT for a Solana destination. It must be the sole top-level transaction message.
@@ -623,181 +617,191 @@ pub struct GenesisState {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgSink {
     /// Only DEST_TYPE_SOLANA is accepted.
-    #[prost(enumeration = "DestType", tag = "1")]
+    #[prost(enumeration="DestType", tag="1")]
     pub dest_type: i32,
-    #[prost(string, tag = "2")]
+    #[prost(string, tag="2")]
     pub dest: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub amount: ::core::option::Option<super::super::super::cosmos::base::v1beta1::Coin>,
-    #[prost(string, tag = "4")]
+    #[prost(string, tag="4")]
     pub sender: ::prost::alloc::string::String,
 }
 /// MsgSinkResponse returns the assigned composite transfer ID.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgSinkResponse {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
 }
 /// MsgUpdateParams replaces the governed Sink parameters.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgUpdateParams {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub authority: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub params: ::core::option::Option<Params>,
 }
 /// MsgUpdateParamsResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgUpdateParamsResponse {}
+pub struct MsgUpdateParamsResponse {
+}
 /// MsgRequestVoid orders a Solana void without authorizing an Akash refund.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgRequestVoid {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub authority: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
     /// New orders require this round; retries preserve the original receipt.
-    #[prost(uint64, tag = "3")]
+    #[prost(uint64, tag="3")]
     pub expected_round: u64,
 }
 /// MsgRequestVoidResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgRequestVoidResponse {}
+pub struct MsgRequestVoidResponse {
+}
 /// MsgReportOutcome reports a Solana outcome for one settlement round and reporter policy.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgReportOutcome {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub reporter: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
-    #[prost(uint64, tag = "3")]
+    #[prost(uint64, tag="3")]
     pub policy_version: u64,
-    #[prost(uint64, tag = "4")]
+    #[prost(uint64, tag="4")]
     pub round: u64,
-    #[prost(message, optional, tag = "5")]
+    #[prost(message, optional, tag="5")]
     pub observation: ::core::option::Option<Observation>,
 }
 /// MsgReportOutcomeResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgReportOutcomeResponse {}
+pub struct MsgReportOutcomeResponse {
+}
 /// MsgVetoVoid holds a refund candidate for governance review.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgVetoVoid {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub signer: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub reason: ::prost::alloc::string::String,
 }
 /// MsgVetoVoidResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgVetoVoidResponse {}
+pub struct MsgVetoVoidResponse {
+}
 /// MsgRestartTransfer starts a new settlement round for an unpaid transfer.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgRestartTransfer {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub authority: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub reason: ::prost::alloc::string::String,
     /// Must match the current round; a successful resolution increments it.
-    #[prost(uint64, tag = "4")]
+    #[prost(uint64, tag="4")]
     pub expected_round: u64,
 }
 /// MsgRestartTransferResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgRestartTransferResponse {}
+pub struct MsgRestartTransferResponse {
+}
 /// MsgConfirmMint records governance confirmation of a Solana mint.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgConfirmMint {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub authority: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub evidence: ::core::option::Option<SolanaEvidence>,
-    #[prost(string, tag = "4")]
+    #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
     /// Must match the current round; a successful resolution increments it.
-    #[prost(uint64, tag = "5")]
+    #[prost(uint64, tag="5")]
     pub expected_round: u64,
 }
 /// MsgConfirmMintResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgConfirmMintResponse {}
+pub struct MsgConfirmMintResponse {
+}
 /// MsgConfirmVoid records governance confirmation of a Solana void.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgConfirmVoid {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub authority: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub evidence: ::core::option::Option<SolanaEvidence>,
-    #[prost(string, tag = "4")]
+    #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
     /// Must match the current round; a successful resolution increments it.
-    #[prost(uint64, tag = "5")]
+    #[prost(uint64, tag="5")]
     pub expected_round: u64,
 }
 /// MsgConfirmVoidResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgConfirmVoidResponse {}
+pub struct MsgConfirmVoidResponse {
+}
 /// MsgFinalizeRefund pays an eligible refund candidate to its original owner.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgFinalizeRefund {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub executor: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
+    #[prost(message, optional, tag="2")]
     pub id: ::core::option::Option<Id>,
 }
 /// MsgFinalizeRefundResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgFinalizeRefundResponse {}
+pub struct MsgFinalizeRefundResponse {
+}
 /// MsgGuardianPause disables the selected deposit or refund operations.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MsgGuardianPause {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub guardian: ::prost::alloc::string::String,
-    #[prost(bool, tag = "2")]
+    #[prost(bool, tag="2")]
     pub deposits: bool,
-    #[prost(bool, tag = "3")]
+    #[prost(bool, tag="3")]
     pub refunds: bool,
 }
 /// MsgGuardianPauseResponse acknowledges the transaction.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MsgGuardianPauseResponse {}
+pub struct MsgGuardianPauseResponse {
+}
 /// QueryParamsRequest is the request type for the Query/Params RPC method.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct QueryParamsRequest {}
+pub struct QueryParamsRequest {
+}
 /// QueryParamsResponse is the response type for the Query/Params RPC method.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryParamsResponse {
     /// params defines the parameters of the module.
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub params: ::core::option::Option<Params>,
 }
 /// QueryReportersRequest selects reporter policies by version.
@@ -807,7 +811,7 @@ pub struct QueryReportersRequest {
     /// 0 selects the current policy, which is absent before the first policy is
     /// set. The maximum uint64 selects every retained policy. Any other value
     /// selects that version, or fails with NotFound.
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub version: u64,
 }
 /// QueryReportersResponse returns the selected reporter policies.
@@ -816,100 +820,97 @@ pub struct QueryReportersRequest {
 pub struct QueryReportersResponse {
     /// reporters holds the selected policies; it is empty when no policy exists
     /// yet and version 0 or the maximum uint64 is requested.
-    #[prost(message, repeated, tag = "1")]
+    #[prost(message, repeated, tag="1")]
     pub reporters: ::prost::alloc::vec::Vec<ReporterPolicy>,
 }
 /// QueryTransferRequest selects one transfer by its composite ID.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryTransferRequest {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub id: ::core::option::Option<Id>,
 }
 /// QueryTransferResponse returns the complete transfer and settlement state.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryTransferResponse {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub transfer: ::core::option::Option<TransferState>,
 }
 /// QueryTransfersRequest selects a page of transfers by owner and financial status.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryTransfersRequest {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub owner: ::prost::alloc::string::String,
-    #[prost(enumeration = "Status", tag = "2")]
+    #[prost(enumeration="Status", tag="2")]
     pub status: i32,
-    #[prost(message, optional, tag = "3")]
-    pub pagination:
-        ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageRequest>,
+    #[prost(message, optional, tag="3")]
+    pub pagination: ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageRequest>,
 }
 /// QueryTransfersResponse returns transfers and the next index cursor.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryTransfersResponse {
-    #[prost(message, repeated, tag = "1")]
+    #[prost(message, repeated, tag="1")]
     pub transfers: ::prost::alloc::vec::Vec<TransferState>,
-    #[prost(message, optional, tag = "2")]
-    pub pagination:
-        ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageResponse>,
+    #[prost(message, optional, tag="2")]
+    pub pagination: ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageResponse>,
 }
 /// QueryDisputesRequest selects a page of held transfers across all financial statuses.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryDisputesRequest {
-    #[prost(message, optional, tag = "1")]
-    pub pagination:
-        ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageRequest>,
+    #[prost(message, optional, tag="1")]
+    pub pagination: ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageRequest>,
 }
 /// QueryDisputesResponse returns held transfers and the next dispute cursor.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryDisputesResponse {
-    #[prost(message, repeated, tag = "1")]
+    #[prost(message, repeated, tag="1")]
     pub transfers: ::prost::alloc::vec::Vec<TransferState>,
-    #[prost(message, optional, tag = "2")]
-    pub pagination:
-        ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageResponse>,
+    #[prost(message, optional, tag="2")]
+    pub pagination: ::core::option::Option<super::super::super::cosmos::base::query::v1beta1::PageResponse>,
 }
 /// QueryAccountRequest selects usage for one Akash owner.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryAccountRequest {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub owner: ::prost::alloc::string::String,
 }
 /// QueryAccountResponse returns account usage normalized to the queried sending epoch.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryAccountResponse {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub usage: ::core::option::Option<AccountUsage>,
     /// Native "day" CurrentEpoch at the queried height; zero before counting starts.
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub epoch: u64,
 }
 /// QueryStateRequest requests the current Sink accounting.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct QueryStateRequest {}
+pub struct QueryStateRequest {
+}
 /// QueryStateResponse returns totals, epoch usage and the refund candidate head.
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryStateResponse {
-    #[prost(message, optional, tag = "1")]
+    #[prost(message, optional, tag="1")]
     pub totals: ::core::option::Option<Totals>,
     /// Native "day" CurrentEpoch at the queried height; zero before counting starts.
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub epoch: u64,
-    #[prost(message, optional, tag = "3")]
+    #[prost(message, optional, tag="3")]
     pub send_usage: ::core::option::Option<EpochUsage>,
-    #[prost(message, optional, tag = "4")]
+    #[prost(message, optional, tag="4")]
     pub refund_usage: ::core::option::Option<EpochUsage>,
     /// Oldest unheld candidate under governance or the current reporter policy.
     /// Payment still requires maturity, refund capacity, and enabled refunds.
-    #[prost(message, optional, tag = "5")]
+    #[prost(message, optional, tag="5")]
     pub refund_head: ::core::option::Option<Id>,
 }
 /// Encoded file descriptor set for the `akash.sink.v1` package
