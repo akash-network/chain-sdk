@@ -9,4 +9,10 @@ option go_package = "pkg.akt.dev/go/node/hold/v1";
 // Params defines the parameters for the x/hold package.
 message Params {
   option (gogoproto.equal) = true;
+
+  // AllowedMsgs lists the message type URLs a frozen wallet may sign or pay fees for.
+  repeated string allowed_msgs = 1 [
+    (gogoproto.jsontag)  = "allowed_msgs",
+    (gogoproto.moretags) = "yaml:\"allowed_msgs\""
+  ];
 }

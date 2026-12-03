@@ -1,0 +1,54 @@
+syntax = "proto3";
+package akash.hold.v1;
+
+import "gogoproto/gogo.proto";
+
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+
+import "akash/hold/v1/params.proto";
+
+option go_package = "pkg.akt.dev/go/node/hold/v1";
+
+// MsgFreeze
+//
+// Since: akash v2.4.0
+message MsgFreeze {
+  option (cosmos.msg.v1.signer) = "address";
+
+  // address to be put on hold
+  string address = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString"
+  ];
+}
+
+// MsgFreezeResponse defines the response structure for executing a
+// MsgFreeze message.
+//
+// Since: akash v2.4.0
+message MsgFreezeResponse {}
+
+// MsgUpdateParams is the Msg/UpdateParams request type.
+//
+// Since: akash v2.3.0
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+
+  // authority is the address of the governance account.
+  string authority = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString"
+  ];
+
+  // params defines the x/hold parameters to update.
+  //
+  // NOTE: All parameters must be supplied.
+  Params params = 2 [
+    (gogoproto.nullable) = false
+  ];
+}
+
+// MsgUpdateParamsResponse defines the response structure for executing a
+// MsgUpdateParams message.
+//
+// Since: akash v2.3.0
+message MsgUpdateParamsResponse {}

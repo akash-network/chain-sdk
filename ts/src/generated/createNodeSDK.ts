@@ -16,7 +16,7 @@ import type * as akash_epochs_v1beta1_query from "./protos/akash/epochs/v1beta1/
 import type * as akash_escrow_v1_query from "./protos/akash/escrow/v1/query.ts";
 import type * as akash_escrow_v1_msg from "./protos/akash/escrow/v1/msg.ts";
 import type * as akash_hold_v1_query from "./protos/akash/hold/v1/query.ts";
-import type * as akash_hold_v1_paramsmsg from "./protos/akash/hold/v1/paramsmsg.ts";
+import type * as akash_hold_v1_msgs from "./protos/akash/hold/v1/msgs.ts";
 import type * as akash_market_v1beta5_query from "./protos/akash/market/v1beta5/query.ts";
 import type * as akash_market_v1beta5_bidmsg from "./protos/akash/market/v1beta5/bidmsg.ts";
 import type * as akash_market_v1beta5_leasemsg from "./protos/akash/market/v1beta5/leasemsg.ts";
@@ -404,12 +404,19 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
             return getClient(service).balances(input, options);
           }, { path: [13, "balances"], serviceLoader }),
           /**
+           * freezeAddress
+           */
+          freezeAddress: withMetadata(async function freezeAddress(input: DeepSimplify<akash_hold_v1_msgs.MsgFreeze>, options?: TxCallOptions) {
+            const service = await serviceLoader.loadAt(14);
+            return getMsgClient(service).freezeAddress(input, options);
+          }, { path: [14, "freezeAddress"], serviceLoader }),
+          /**
            * updateParams defines a governance operation for updating the x/hold module
            * parameters. The authority is hard-coded to the x/gov module account.
            *
            * Since: akash v2.3.0
            */
-          updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_hold_v1_paramsmsg.MsgUpdateParams>, options?: TxCallOptions) {
+          updateParams: withMetadata(async function updateParams(input: DeepSimplify<akash_hold_v1_msgs.MsgUpdateParams>, options?: TxCallOptions) {
             const service = await serviceLoader.loadAt(14);
             return getMsgClient(service).updateParams(input, options);
           }, { path: [14, "updateParams"], serviceLoader })
