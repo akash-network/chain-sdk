@@ -10,16 +10,21 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 /** Params defines the parameters for the x/hold package. */
 export interface Params {
+  /** AllowedMsgs lists the message type URLs a frozen wallet may sign or pay fees for. */
+  allowedMsgs: string[];
 }
 
 function createBaseParams(): Params {
-  return {};
+  return { allowedMsgs: [] };
 }
 
 export const Params: MessageFns<Params, "akash.hold.v1.Params"> = {
   $type: "akash.hold.v1.Params" as const,
 
-  encode(_: Params, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(message: Params, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.allowedMsgs) {
+      writer.uint32(10).string(v!);
+    }
     return writer;
   },
 
@@ -30,6 +35,14 @@ export const Params: MessageFns<Params, "akash.hold.v1.Params"> = {
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.allowedMsgs.push(reader.string());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -39,16 +52,24 @@ export const Params: MessageFns<Params, "akash.hold.v1.Params"> = {
     return message;
   },
 
-  fromJSON(_: any): Params {
-    return {};
+  fromJSON(object: any): Params {
+    return {
+      allowedMsgs: globalThis.Array.isArray(object?.allowed_msgs)
+        ? object.allowed_msgs.map((e: any) => globalThis.String(e))
+        : [],
+    };
   },
 
-  toJSON(_: Params): unknown {
+  toJSON(message: Params): unknown {
     const obj: any = {};
+    if (message.allowedMsgs?.length) {
+      obj.allowed_msgs = message.allowedMsgs;
+    }
     return obj;
   },
-  fromPartial(_: DeepPartial<Params>): Params {
+  fromPartial(object: DeepPartial<Params>): Params {
     const message = createBaseParams();
+    message.allowedMsgs = object.allowedMsgs?.map((e) => e) || [];
     return message;
   },
 };

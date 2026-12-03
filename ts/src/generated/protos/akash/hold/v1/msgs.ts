@@ -4,11 +4,30 @@ import type { DeepPartial, MessageFns } from "../../../../../encoding/typeEncodi
 // versions:
 //   protoc-gen-ts_proto  v2.12.0
 //   protoc               unknown
-// source: akash/hold/v1/paramsmsg.proto
+// source: akash/hold/v1/msgs.proto
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Params } from "./params.ts";
+
+/**
+ * MsgFreeze
+ *
+ * Since: akash v2.4.0
+ */
+export interface MsgFreeze {
+  /** address to be put on hold */
+  address: string;
+}
+
+/**
+ * MsgFreezeResponse defines the response structure for executing a
+ * MsgFreeze message.
+ *
+ * Since: akash v2.4.0
+ */
+export interface MsgFreezeResponse {
+}
 
 /**
  * MsgUpdateParams is the Msg/UpdateParams request type.
@@ -34,6 +53,103 @@ export interface MsgUpdateParams {
  */
 export interface MsgUpdateParamsResponse {
 }
+
+function createBaseMsgFreeze(): MsgFreeze {
+  return { address: "" };
+}
+
+export const MsgFreeze: MessageFns<MsgFreeze, "akash.hold.v1.MsgFreeze"> = {
+  $type: "akash.hold.v1.MsgFreeze" as const,
+
+  encode(message: MsgFreeze, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.address !== "") {
+      writer.uint32(10).string(message.address);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): MsgFreeze {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgFreeze();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.address = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): MsgFreeze {
+    return { address: isSet(object.address) ? globalThis.String(object.address) : "" };
+  },
+
+  toJSON(message: MsgFreeze): unknown {
+    const obj: any = {};
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    return obj;
+  },
+  fromPartial(object: DeepPartial<MsgFreeze>): MsgFreeze {
+    const message = createBaseMsgFreeze();
+    message.address = object.address ?? "";
+    return message;
+  },
+};
+
+function createBaseMsgFreezeResponse(): MsgFreezeResponse {
+  return {};
+}
+
+export const MsgFreezeResponse: MessageFns<MsgFreezeResponse, "akash.hold.v1.MsgFreezeResponse"> = {
+  $type: "akash.hold.v1.MsgFreezeResponse" as const,
+
+  encode(_: MsgFreezeResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): MsgFreezeResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMsgFreezeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(_: any): MsgFreezeResponse {
+    return {};
+  },
+
+  toJSON(_: MsgFreezeResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+  fromPartial(_: DeepPartial<MsgFreezeResponse>): MsgFreezeResponse {
+    const message = createBaseMsgFreezeResponse();
+    return message;
+  },
+};
 
 function createBaseMsgUpdateParams(): MsgUpdateParams {
   return { authority: "", params: undefined };
