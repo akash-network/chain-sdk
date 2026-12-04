@@ -32,8 +32,8 @@ func TestErrorGRPCStatusCodes(t *testing.T) {
 			expectedABCICode: 2,
 		},
 		{
-			name:             "pending_wallet",
-			err:              v1.ErrPendingWallet,
+			name:             "frozen_wallet",
+			err:              v1.ErrFrozenWallet,
 			expectedGRPCCode: codes.FailedPrecondition,
 			expectedABCICode: 3,
 		},

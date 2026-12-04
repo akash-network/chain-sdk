@@ -39,7 +39,7 @@ export { Balance as Hold_Balance, Source as Hold_Source } from "./akash/hold/v1/
 export { EventFundsHeld, EventHoldFailed, EventPendingWalletAdded, EventWithdrawAddressReset } from "./akash/hold/v1/events.ts";
 export { Params as Hold_Params } from "./akash/hold/v1/params.ts";
 export { GenesisState as Hold_GenesisState } from "./akash/hold/v1/genesis.ts";
-export { MsgUpdateParams as Hold_MsgUpdateParams, MsgUpdateParamsResponse as Hold_MsgUpdateParamsResponse } from "./akash/hold/v1/paramsmsg.ts";
+export { MsgFreeze, MsgFreezeResponse, MsgUpdateParams as Hold_MsgUpdateParams, MsgUpdateParamsResponse as Hold_MsgUpdateParamsResponse } from "./akash/hold/v1/msgs.ts";
 export { QueryParamsRequest as Hold_QueryParamsRequest, QueryParamsResponse as Hold_QueryParamsResponse, QueryPendingWalletsRequest, QueryPendingWalletsResponse, QueryBalanceRequest, QueryBalanceResponse, QueryBalancesRequest, QueryBalancesResponse } from "./akash/hold/v1/query.ts";
 export { BidID } from "./akash/market/v1/bid.ts";
 export { OrderID } from "./akash/market/v1/order.ts";
