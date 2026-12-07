@@ -347,7 +347,9 @@
  - [akash/hold/v1/genesis.proto](#akash/hold/v1/genesis.proto)
      - [GenesisState](#akash.hold.v1.GenesisState)
    
- - [akash/hold/v1/paramsmsg.proto](#akash/hold/v1/paramsmsg.proto)
+ - [akash/hold/v1/msgs.proto](#akash/hold/v1/msgs.proto)
+     - [MsgFreeze](#akash.hold.v1.MsgFreeze)
+     - [MsgFreezeResponse](#akash.hold.v1.MsgFreezeResponse)
      - [MsgUpdateParams](#akash.hold.v1.MsgUpdateParams)
      - [MsgUpdateParamsResponse](#akash.hold.v1.MsgUpdateParamsResponse)
    
@@ -4793,6 +4795,11 @@ wallet itself.
  Params defines the parameters for the x/hold package.
 
  
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `allowed_msgs` | [string](#string) | repeated | AllowedMsgs lists the message type URLs a frozen wallet may sign or pay fees for. |
+ 
+ 
 
  
 
@@ -4839,10 +4846,40 @@ wallet itself.
 
  
  
- <a name="akash/hold/v1/paramsmsg.proto"></a>
+ <a name="akash/hold/v1/msgs.proto"></a>
  <p align="right"><a href="#top">Top</a></p>
 
- ## akash/hold/v1/paramsmsg.proto
+ ## akash/hold/v1/msgs.proto
+ 
+
+ 
+ <a name="akash.hold.v1.MsgFreeze"></a>
+
+ ### MsgFreeze
+ MsgFreeze
+
+Since: akash v2.4.0
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `address` | [string](#string) |  | address to be put on hold |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.hold.v1.MsgFreezeResponse"></a>
+
+ ### MsgFreezeResponse
+ MsgFreezeResponse defines the response structure for executing a
+MsgFreeze message.
+
+Since: akash v2.4.0
+
+ 
+
  
 
  
@@ -5056,6 +5093,7 @@ payouts are held. A wallet with nothing held has empty coins.
 
  | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
  | ----------- | ------------ | ------------- | ------------| ------- | -------- |
+ | `FreezeAddress` | [MsgFreeze](#akash.hold.v1.MsgFreeze) | [MsgFreezeResponse](#akash.hold.v1.MsgFreezeResponse) | FreezeAddress | |
  | `UpdateParams` | [MsgUpdateParams](#akash.hold.v1.MsgUpdateParams) | [MsgUpdateParamsResponse](#akash.hold.v1.MsgUpdateParamsResponse) | UpdateParams defines a governance operation for updating the x/hold module parameters. The authority is hard-coded to the x/gov module account.
 
 Since: akash v2.3.0 | |

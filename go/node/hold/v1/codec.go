@@ -23,12 +23,14 @@ var (
 //
 // Deprecated: RegisterLegacyAminoCodec is deprecated
 func RegisterLegacyAminoCodec(cdc *codec.LegacyAmino) {
+	cdc.RegisterConcrete(&MsgFreeze{}, "akash-sdk/x/"+ModuleName+"/"+(&MsgFreeze{}).Type(), nil)
 	cdc.RegisterConcrete(&MsgUpdateParams{}, "akash-sdk/x/"+ModuleName+"/"+(&MsgUpdateParams{}).Type(), nil)
 }
 
 // RegisterInterfaces registers the x/provider interfaces types with the interface registry
 func RegisterInterfaces(registry cdctypes.InterfaceRegistry) {
 	registry.RegisterImplementations((*sdk.Msg)(nil),
+		&MsgFreeze{},
 		&MsgUpdateParams{},
 	)
 

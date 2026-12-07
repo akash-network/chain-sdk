@@ -8,7 +8,7 @@ import (
 const (
 	errInvalidParam uint32 = iota + 1
 	errInvalidGenesis
-	errPendingWallet
+	errFrozenWallet
 )
 
 var (
@@ -18,6 +18,6 @@ var (
 	// ErrInvalidGenesis indicates an invalid genesis state
 	ErrInvalidGenesis = sdkerrors.RegisterWithGRPCCode(ModuleName, errInvalidGenesis, codes.InvalidArgument, "invalid genesis state")
 
-	// ErrPendingWallet indicates an operation a pending wallet may not perform
-	ErrPendingWallet = sdkerrors.RegisterWithGRPCCode(ModuleName, errPendingWallet, codes.FailedPrecondition, "wallet is pending hold")
+	// ErrFrozenWallet indicates an operation a frozen wallet may not perform
+	ErrFrozenWallet = sdkerrors.RegisterWithGRPCCode(ModuleName, errFrozenWallet, codes.FailedPrecondition, "wallet is frozen")
 )
