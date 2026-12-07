@@ -6,7 +6,9 @@ import (
 
 	sdkmath "cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/address"
 
+	emodule "pkg.akt.dev/go/node/escrow/module"
 	"pkg.akt.dev/go/sdkutil"
 )
 
@@ -40,6 +42,13 @@ func DefaultParams() Params {
 		MaxEndblockerRecords:        DefaultMaxEndBlockerRecords,
 		MinMint:                     DefaultMinMint,
 		MaxPendingAttempts:          DefaultMaxPendingAttempts,
+		// Accounts may send ACT into escrow, as deposits, and into bme, to
+		// be burned. The addresses are encoded with akash's prefix, not the
+		// global bech32 config.
+		ActDest: []string{
+			sdk.MustBech32ifyAddressBytes(sdkutil.Bech32PrefixAccAddr, address.Module(emodule.ModuleName)),
+			sdk.MustBech32ifyAddressBytes(sdkutil.Bech32PrefixAccAddr, address.Module(ModuleName)),
+		},
 	}
 }
 
@@ -67,6 +76,27 @@ func (p Params) Validate() error {
 	}
 	if !p.MinMint.IsValid() {
 		return fmt.Errorf("min_mint coins are invalid")
+	}
+
+	// Each act_dest entry must be an akash account address, listed once.
+	// Entries are compared decoded, so one written in another case is the
+	// same entry.
+	seen := make(map[string]bool, len(p.ActDest))
+	for _, dest := range p.ActDest {
+		bz, err := sdk.GetFromBech32(dest, sdkutil.Bech32PrefixAccAddr)
+		if err != nil {
+			return fmt.Errorf("act_dest entry %q: %w", dest, err)
+		}
+
+		if err := sdk.VerifyAddressFormat(bz); err != nil {
+			return fmt.Errorf("act_dest entry %q: %w", dest, err)
+		}
+
+		if seen[string(bz)] {
+			return fmt.Errorf("act_dest entry %q: listed twice", dest)
+		}
+
+		seen[string(bz)] = true
 	}
 
 	return nil

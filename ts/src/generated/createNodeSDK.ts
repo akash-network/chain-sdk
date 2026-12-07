@@ -404,12 +404,12 @@ export function createSDK(queryTransport: Transport, txTransport: Transport) {
             return getClient(service).balances(input, options);
           }, { path: [13, "balances"], serviceLoader }),
           /**
-           * freezeAddress
+           * freeze
            */
-          freezeAddress: withMetadata(async function freezeAddress(input: DeepSimplify<akash_hold_v1_msgs.MsgFreeze>, options?: TxCallOptions) {
+          freeze: withMetadata(async function freeze(input: DeepSimplify<akash_hold_v1_msgs.MsgFreeze>, options?: TxCallOptions) {
             const service = await serviceLoader.loadAt(14);
-            return getMsgClient(service).freezeAddress(input, options);
-          }, { path: [14, "freezeAddress"], serviceLoader }),
+            return getMsgClient(service).freeze(input, options);
+          }, { path: [14, "freeze"], serviceLoader }),
           /**
            * updateParams defines a governance operation for updating the x/hold module
            * parameters. The authority is hard-coded to the x/gov module account.

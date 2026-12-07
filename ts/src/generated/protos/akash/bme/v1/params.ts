@@ -59,6 +59,16 @@ export interface Params {
    * for a pending record before it is canceled. Applies to retriable errors only.
    */
   maxPendingAttempts: number;
+  /**
+   * act_dest lists the bech32 addresses that modules may move an account's
+   * ACT to while bank's send-enabled flag for ACT is off, as escrow deposits,
+   * bme burns, distribution deposits and fees do. It does not let accounts
+   * send ACT anywhere themselves: MsgSend, MsgMultiSend, IBC transfers and
+   * contract funds still check the flag. Payouts from module accounts are not
+   * limited. Removing escrow's address stops ACT deposits, and removing bme's
+   * stops ACT burns.
+   */
+  actDest: string[];
 }
 
 function createBaseParams(): Params {
@@ -72,6 +82,7 @@ function createBaseParams(): Params {
     maxEndblockerRecords: 0,
     minMint: [],
     maxPendingAttempts: 0,
+    actDest: [],
   };
 }
 
@@ -108,6 +119,9 @@ export const Params: MessageFns<Params, "akash.bme.v1.Params"> = {
     }
     if (message.maxPendingAttempts !== 0) {
       writer.uint32(80).uint32(message.maxPendingAttempts);
+    }
+    for (const v of message.actDest) {
+      writer.uint32(90).string(v!);
     }
     return writer;
   },
@@ -191,6 +205,14 @@ export const Params: MessageFns<Params, "akash.bme.v1.Params"> = {
           message.maxPendingAttempts = reader.uint32();
           continue;
         }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.actDest.push(reader.string());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -217,6 +239,7 @@ export const Params: MessageFns<Params, "akash.bme.v1.Params"> = {
       maxEndblockerRecords: isSet(object.max_endblocker_records) ? globalThis.Number(object.max_endblocker_records) : 0,
       minMint: globalThis.Array.isArray(object?.min_mint) ? object.min_mint.map((e: any) => Coin.fromJSON(e)) : [],
       maxPendingAttempts: isSet(object.max_pending_attempts) ? globalThis.Number(object.max_pending_attempts) : 0,
+      actDest: globalThis.Array.isArray(object?.act_dest) ? object.act_dest.map((e: any) => globalThis.String(e)) : [],
     };
   },
 
@@ -249,6 +272,9 @@ export const Params: MessageFns<Params, "akash.bme.v1.Params"> = {
     if (message.maxPendingAttempts !== 0) {
       obj.max_pending_attempts = Math.round(message.maxPendingAttempts);
     }
+    if (message.actDest?.length) {
+      obj.act_dest = message.actDest;
+    }
     return obj;
   },
   fromPartial(object: DeepPartial<Params>): Params {
@@ -264,6 +290,7 @@ export const Params: MessageFns<Params, "akash.bme.v1.Params"> = {
     message.maxEndblockerRecords = object.maxEndblockerRecords ?? 0;
     message.minMint = object.minMint?.map((e) => Coin.fromPartial(e)) || [];
     message.maxPendingAttempts = object.maxPendingAttempts ?? 0;
+    message.actDest = object.actDest?.map((e) => e) || [];
     return message;
   },
 };

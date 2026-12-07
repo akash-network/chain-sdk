@@ -1902,6 +1902,7 @@ if field is nil resource is not present in the given data-structure
  | `max_endblocker_records` | [uint32](#uint32) |  | max_endblocker_records is the deterministic upper bound on pending ledger records processed in a single EndBlocker invocation. |
  | `min_mint` | [cosmos.base.v1beta1.Coin](#cosmos.base.v1beta1.Coin) | repeated | min_mint minimum amount of ACT required to be minted in the new transaction |
  | `max_pending_attempts` | [uint32](#uint32) |  | max_pending_attempts is the maximum number of EndBlocker processing attempts for a pending record before it is canceled. Applies to retriable errors only. |
+ | `act_dest` | [string](#string) | repeated | act_dest lists the bech32 addresses that modules may move an account's ACT to while bank's send-enabled flag for ACT is off, as escrow deposits, bme burns, distribution deposits and fees do. It does not let accounts send ACT anywhere themselves: MsgSend, MsgMultiSend, IBC transfers and contract funds still check the flag. Payouts from module accounts are not limited. Removing escrow's address stops ACT deposits, and removing bme's stops ACT burns. |
  
  
 
@@ -5093,7 +5094,7 @@ payouts are held. A wallet with nothing held has empty coins.
 
  | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
  | ----------- | ------------ | ------------- | ------------| ------- | -------- |
- | `FreezeAddress` | [MsgFreeze](#akash.hold.v1.MsgFreeze) | [MsgFreezeResponse](#akash.hold.v1.MsgFreezeResponse) | FreezeAddress | |
+ | `Freeze` | [MsgFreeze](#akash.hold.v1.MsgFreeze) | [MsgFreezeResponse](#akash.hold.v1.MsgFreezeResponse) | Freeze | |
  | `UpdateParams` | [MsgUpdateParams](#akash.hold.v1.MsgUpdateParams) | [MsgUpdateParamsResponse](#akash.hold.v1.MsgUpdateParamsResponse) | UpdateParams defines a governance operation for updating the x/hold module parameters. The authority is hard-coded to the x/gov module account.
 
 Since: akash v2.3.0 | |
