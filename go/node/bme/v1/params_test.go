@@ -1,12 +1,57 @@
 package v1_test
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 
+	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
 
 	bmev1 "pkg.akt.dev/go/node/bme/v1"
 )
+
+// The default act_dest lists the escrow and bme module accounts, as they are
+// on mainnet. Validate requires akash account addresses, each listed once.
+func TestParamsActDest(t *testing.T) {
+	const escrow = "akash14pphss726thpwws3yc458hggufynm9x77l4l2u"
+
+	require.Equal(t, []string{
+		escrow,
+		"akash1klpwzlvfnw7j8gtdd0cuu9vaw9ermsmd37sg55",
+	}, bmev1.DefaultParams().ActDest)
+
+	other := bytes.Repeat([]byte{9}, 20)
+
+	tests := []struct {
+		name    string
+		dest    []string
+		wantErr string
+	}{
+		{name: "empty", dest: []string{}},
+		{name: "another account", dest: append(bmev1.DefaultParams().ActDest, sdk.MustBech32ifyAddressBytes("akash", other))},
+		{name: "not bech32", dest: []string{"akash1invalid"}, wantErr: "act_dest entry"},
+		{name: "other chain", dest: []string{sdk.MustBech32ifyAddressBytes("cosmos", other)}, wantErr: "act_dest entry"},
+		{name: "validator operator", dest: []string{sdk.MustBech32ifyAddressBytes("akashvaloper", other)}, wantErr: "act_dest entry"},
+		{name: "listed twice", dest: []string{escrow, escrow}, wantErr: "listed twice"},
+		{name: "listed twice in another case", dest: []string{escrow, strings.ToUpper(escrow)}, wantErr: "listed twice"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			params := bmev1.DefaultParams()
+			params.ActDest = tc.dest
+
+			err := params.Validate()
+			if tc.wantErr == "" {
+				require.NoError(t, err)
+				return
+			}
+
+			require.ErrorContains(t, err, tc.wantErr)
+		})
+	}
+}
 
 func TestParamsValidate(t *testing.T) {
 	tests := []struct {
