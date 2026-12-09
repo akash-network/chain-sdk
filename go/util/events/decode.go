@@ -12,6 +12,7 @@ import (
 	atypes "pkg.akt.dev/go/node/audit/v1"
 	dtypes "pkg.akt.dev/go/node/deployment/v1"
 	mtypes "pkg.akt.dev/go/node/market/v1"
+	ptypes "pkg.akt.dev/go/node/provider/v1beta4"
 )
 
 // blockEvents fetches height, giving up after the fetch timeout, and returns the events
@@ -88,6 +89,7 @@ var recognized = func() map[string]struct{} {
 	for _, msg := range []proto.Message{
 		&atypes.EventTrustedAuditorCreated{},
 		&atypes.EventTrustedAuditorDeleted{},
+		&ptypes.EventProviderUpdated{},
 		&dtypes.EventDeploymentCreated{},
 		&dtypes.EventDeploymentUpdated{},
 		&dtypes.EventDeploymentClosed{},
@@ -138,7 +140,10 @@ func processEvent(bev abci.Event) (interface{}, bool, error) {
 		attrs = append(attrs, attr)
 	}
 
-	pev, err := sdk.ParseTypedEvent(abci.Event{Type: bev.Type, Attributes: attrs})
+	pev, err := sdk.ParseTypedEvent(abci.Event{
+		Type:       bev.Type,
+		Attributes: attrs,
+	})
 	if err != nil {
 		return nil, false, err
 	}
