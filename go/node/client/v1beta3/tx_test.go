@@ -72,8 +72,6 @@ func TestBroadcastTxConfirmsAfterBadGateway(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
 			var broadcasts, queries atomic.Int32
 			cctx, tx := newBroadcastTestClient(t, func(w http.ResponseWriter, _ *http.Request, request rpctypes.RPCRequest, encoded []byte) {
 				hash := tmtypes.Tx(encoded).Hash()
@@ -127,6 +125,7 @@ func TestBroadcastTxConfirmsAfterBadGateway(t *testing.T) {
 
 				writeBroadcastRPCResponse(t, w, rpctypes.NewRPCSuccessResponse(request.ID, result))
 			})
+			t.Parallel()
 
 			cctx = cctx.WithBroadcastMode(tt.mode)
 			broadcaster, _, err := newSerialTx(context.Background(), cctx.WithSignModeStr("direct"), nil)
@@ -251,8 +250,6 @@ func TestBroadcastTxMissingTransactionDoesNotSucceed(t *testing.T) {
 func TestBroadcastTxConfirmationStops(t *testing.T) {
 	for _, cause := range []string{"deadline", "caller canceled", "client stopped"} {
 		t.Run(cause, func(t *testing.T) {
-			t.Parallel()
-
 			queryStarted := make(chan struct{})
 			queryCanceled := make(chan struct{})
 			cctx, tx := newBroadcastTestClient(t, func(w http.ResponseWriter, r *http.Request, request rpctypes.RPCRequest, _ []byte) {
@@ -265,6 +262,7 @@ func TestBroadcastTxConfirmationStops(t *testing.T) {
 				<-r.Context().Done()
 				close(queryCanceled)
 			})
+			t.Parallel()
 
 			callerCtx, callerCancel := context.WithCancel(context.Background())
 			defer callerCancel()
