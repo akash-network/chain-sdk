@@ -228,18 +228,27 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 		if owner, err = sdk.AccAddressFromBech32(leaf.Subject.CommonName); err == nil {
 			// 1. CommonName in issuer and Subject must match and be as Bech32 format
 			if leaf.Subject.CommonName != leaf.Issuer.CommonName {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidCN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidCN,
+				}
 			}
 
 			// 2. serial number must be in
 			if leaf.SerialNumber == nil {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidSN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidSN,
+				}
 			}
 
 			// 3. look up the certificate on the chain
 			onChainCert, _, err := c.opts.certQuerier.GetAccountCertificate(c.ctx, owner, leaf.SerialNumber)
 			if err != nil {
-				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Expired}, err)
+				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.Expired,
+				}, err)
 			}
 
 			roots := x509.NewCertPool()
@@ -251,7 +260,10 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 
 	// Verify with the possibly adjusted options (on-chain).
 	if _, err := leaf.Verify(opts); err != nil {
-		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Verify}, err)
+		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+			Cert:   leaf,
+			Reason: atls.Verify,
+		}, err)
 	}
 
 	return nil
