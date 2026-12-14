@@ -5,8 +5,10 @@ package v1beta5
 import (
 	context "context"
 
-	mock "github.com/stretchr/testify/mock"
 	grpc "google.golang.org/grpc"
+
+	mock "github.com/stretchr/testify/mock"
+
 	v1beta5 "pkg.akt.dev/go/node/market/v1beta5"
 )
 
