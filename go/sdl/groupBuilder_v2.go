@@ -77,7 +77,10 @@ func (sdl *v2) buildGroups() error {
 					group.teeType = teeType
 					group.dgroup.Requirements.Attributes = append(
 						group.dgroup.Requirements.Attributes,
-						types.Attribute{Key: "tee/type", Value: teeType},
+						types.Attribute{
+							Key:   "tee/type",
+							Value: teeType,
+						},
 					)
 					sort.Sort(group.dgroup.Requirements.Attributes)
 				}

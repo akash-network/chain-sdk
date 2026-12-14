@@ -234,10 +234,22 @@ func TestV2Verification_toProto_CollapseVacuous(t *testing.T) {
 		name string
 		v    *v2Verification
 	}{
-		{name: "zero struct", v: &v2Verification{}},
-		{name: "explicit min_tier 0", v: &v2Verification{MinTier: 0}},
-		{name: "auditor_mode alone is no filter", v: &v2Verification{AuditorMode: "all"}},
-		{name: "auditor_mode any is no filter", v: &v2Verification{AuditorMode: "any"}},
+		{
+			name: "zero struct",
+			v:    &v2Verification{},
+		},
+		{
+			name: "explicit min_tier 0",
+			v:    &v2Verification{MinTier: 0},
+		},
+		{
+			name: "auditor_mode alone is no filter",
+			v:    &v2Verification{AuditorMode: "all"},
+		},
+		{
+			name: "auditor_mode any is no filter",
+			v:    &v2Verification{AuditorMode: "any"},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -251,10 +263,31 @@ func TestV2Verification_toProto_DoesNotCollapseFiltering(t *testing.T) {
 		name string
 		v    *v2Verification
 	}{
-		{name: "min_tier only", v: &v2Verification{MinTier: 1}},
-		{name: "tier with capability", v: &v2Verification{MinTier: 1, Capabilities: []string{"tee_hardware_attestation"}}},
-		{name: "tier with auditor", v: &v2Verification{MinTier: 1, Auditors: []string{"akash1abc"}}},
-		{name: "tier with min_auditor_count", v: &v2Verification{MinTier: 1, MinAuditorCount: 1}},
+		{
+			name: "min_tier only",
+			v:    &v2Verification{MinTier: 1},
+		},
+		{
+			name: "tier with capability",
+			v: &v2Verification{
+				MinTier:      1,
+				Capabilities: []string{"tee_hardware_attestation"},
+			},
+		},
+		{
+			name: "tier with auditor",
+			v: &v2Verification{
+				MinTier:  1,
+				Auditors: []string{"akash1abc"},
+			},
+		},
+		{
+			name: "tier with min_auditor_count",
+			v: &v2Verification{
+				MinTier:         1,
+				MinAuditorCount: 1,
+			},
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
