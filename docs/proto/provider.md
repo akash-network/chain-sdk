@@ -38,6 +38,8 @@
      - [NodeRPC](#akash.inventory.v1.NodeRPC)
    
  - [akash/inventory/v1/snapshot.proto](#akash/inventory/v1/snapshot.proto)
+     - [GetCommittedInventorySnapshotRequest](#akash.inventory.v1.GetCommittedInventorySnapshotRequest)
+     - [GetCommittedInventorySnapshotResponse](#akash.inventory.v1.GetCommittedInventorySnapshotResponse)
      - [GetInventorySnapshotRequest](#akash.inventory.v1.GetInventorySnapshotRequest)
      - [GetInventorySnapshotResponse](#akash.inventory.v1.GetInventorySnapshotResponse)
      - [SnapshotEvidenceSection](#akash.inventory.v1.SnapshotEvidenceSection)
@@ -507,6 +509,42 @@
  
 
  
+ <a name="akash.inventory.v1.GetCommittedInventorySnapshotRequest"></a>
+
+ ### GetCommittedInventorySnapshotRequest
+ GetCommittedInventorySnapshotRequest is the request type for
+GetCommittedInventorySnapshot.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `snapshot_hash` | [bytes](#bytes) |  | snapshot_hash optionally selects a committed snapshot by SHA-256 hash. When omitted, the latest committed snapshot is returned. |
+ 
+ 
+
+ 
+
+ 
+ <a name="akash.inventory.v1.GetCommittedInventorySnapshotResponse"></a>
+
+ ### GetCommittedInventorySnapshotResponse
+ GetCommittedInventorySnapshotResponse is the response type for
+GetCommittedInventorySnapshot.
+
+ 
+ | Field | Type | Label | Description |
+ | ----- | ---- | ----- | ----------- |
+ | `snapshot_payload` | [bytes](#bytes) |  | snapshot_payload is the exact committed inventory snapshot payload. |
+ | `signature` | [bytes](#bytes) |  | signature is the provider signature over snapshot_payload. |
+ | `provider` | [string](#string) |  | provider is the provider account address in bech32 form. |
+ | `snapshot_hash` | [bytes](#bytes) |  | snapshot_hash is the SHA-256 hash of snapshot_payload. |
+ | `posted_at` | [google.protobuf.Timestamp](#google.protobuf.Timestamp) |  | posted_at is when the provider stored this committed snapshot locally. |
+ 
+ 
+
+ 
+
+ 
  <a name="akash.inventory.v1.GetInventorySnapshotRequest"></a>
 
  ### GetInventorySnapshotRequest
@@ -636,7 +674,8 @@ published Akash release key.
 
  | Method Name | Request Type | Response Type | Description | HTTP Verb | Endpoint |
  | ----------- | ------------ | ------------- | ------------| ------- | -------- |
- | `GetInventorySnapshot` | [GetInventorySnapshotRequest](#akash.inventory.v1.GetInventorySnapshotRequest) | [GetInventorySnapshotResponse](#akash.inventory.v1.GetInventorySnapshotResponse) | GetInventorySnapshot returns a provider-signed inventory snapshot. | POST|/v1/inventory/snapshot|
+ | `GetInventorySnapshot` | [GetInventorySnapshotRequest](#akash.inventory.v1.GetInventorySnapshotRequest) | [GetInventorySnapshotResponse](#akash.inventory.v1.GetInventorySnapshotResponse) | GetInventorySnapshot returns a fresh provider-signed live challenge snapshot. | POST|/v1/inventory/snapshot|
+ | `GetCommittedInventorySnapshot` | [GetCommittedInventorySnapshotRequest](#akash.inventory.v1.GetCommittedInventorySnapshotRequest) | [GetCommittedInventorySnapshotResponse](#akash.inventory.v1.GetCommittedInventorySnapshotResponse) | GetCommittedInventorySnapshot returns an exact provider-signed committed snapshot payload by hash, or the latest committed snapshot when no hash is provided. | POST|/v1/inventory/snapshot/committed|
  
   <!-- end services -->
 
