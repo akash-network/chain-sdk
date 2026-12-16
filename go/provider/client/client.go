@@ -67,6 +67,7 @@ type Client interface {
 	SubmitManifest(ctx context.Context, dseq uint64, mani manifest.Manifest) error
 	GetManifest(ctx context.Context, id mtypes.LeaseID) (manifest.Manifest, error)
 	LeaseStatus(ctx context.Context, id mtypes.LeaseID) (LeaseStatus, error)
+	AttestationQuote(ctx context.Context, id mtypes.LeaseID, body []byte) ([]byte, error)
 	LeaseEvents(ctx context.Context, id mtypes.LeaseID, services string, follow bool) (*LeaseKubeEvents, error)
 	LeaseLogs(ctx context.Context, id mtypes.LeaseID, services string, follow bool, tailLines int64) (*ServiceLogs, error)
 	ServiceStatus(ctx context.Context, id mtypes.LeaseID, service string) (*ServiceStatus, error)
@@ -227,18 +228,27 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 		if owner, err = sdk.AccAddressFromBech32(leaf.Subject.CommonName); err == nil {
 			// 1. CommonName in issuer and Subject must match and be as Bech32 format
 			if leaf.Subject.CommonName != leaf.Issuer.CommonName {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidCN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidCN,
+				}
 			}
 
 			// 2. serial number must be in
 			if leaf.SerialNumber == nil {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidSN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidSN,
+				}
 			}
 
 			// 3. look up the certificate on the chain
 			onChainCert, _, err := c.opts.certQuerier.GetAccountCertificate(c.ctx, owner, leaf.SerialNumber)
 			if err != nil {
-				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Expired}, err)
+				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.Expired,
+				}, err)
 			}
 
 			roots := x509.NewCertPool()
@@ -250,7 +260,10 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 
 	// Verify with the possibly adjusted options (on-chain).
 	if _, err := leaf.Verify(opts); err != nil {
-		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Verify}, err)
+		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+			Cert:   leaf,
+			Reason: atls.Verify,
+		}, err)
 	}
 
 	return nil
@@ -603,6 +616,44 @@ func (c *client) LeaseStatus(ctx context.Context, id mtypes.LeaseID) (LeaseStatu
 	return obj, nil
 }
 
+func (c *client) AttestationQuote(ctx context.Context, id mtypes.LeaseID, body []byte) ([]byte, error) {
+	uri, err := MakeURI(c.host, LeaseAttestationQuotePath(id))
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, uri, bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Set("Content-Type", contentTypeJSON)
+	if err = c.setAuth(req.Header); err != nil {
+		return nil, err
+	}
+
+	rCl := c.NewReqClient(ctx)
+	resp, err := rCl.Do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	responseBuf := &bytes.Buffer{}
+	_, err = io.Copy(responseBuf, resp.Body)
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+	if err != nil {
+		return nil, err
+	}
+
+	if err = createClientResponseErrorIfNotOK(resp, responseBuf); err != nil {
+		return nil, err
+	}
+
+	return responseBuf.Bytes(), nil
+}
+
 func (c *client) LeaseEvents(ctx context.Context, id mtypes.LeaseID, _ string, follow bool) (*LeaseKubeEvents, error) {
 	endpoint, err := url.Parse(c.host.String() + "/" + LeaseEventsPath(id))
 	if err != nil {
@@ -891,4 +942,3 @@ func parseCloseMessage(msg string) string {
 
 	return ""
 }
-

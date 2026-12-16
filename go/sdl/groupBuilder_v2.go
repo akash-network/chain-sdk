@@ -48,6 +48,7 @@ func (sdl *v2) buildGroups() error {
 
 				group.dgroup.Requirements.Attributes = types.Attributes(infra.Attributes)
 				group.dgroup.Requirements.SignedBy = infra.SignedBy
+				group.dgroup.Requirements.Verification = infra.Verification.toProto()
 
 				// keep ordering stable
 				sort.Sort(group.dgroup.Requirements.Attributes)
@@ -76,7 +77,10 @@ func (sdl *v2) buildGroups() error {
 					group.teeType = teeType
 					group.dgroup.Requirements.Attributes = append(
 						group.dgroup.Requirements.Attributes,
-						types.Attribute{Key: "tee/type", Value: teeType},
+						types.Attribute{
+							Key:   "tee/type",
+							Value: teeType,
+						},
 					)
 					sort.Sort(group.dgroup.Requirements.Attributes)
 				}

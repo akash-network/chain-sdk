@@ -50,6 +50,8 @@ import (
 
 	v2 "pkg.akt.dev/go/node/oracle/v2"
 
+	verificationv1 "pkg.akt.dev/go/node/verification/v1"
+
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 )
 
@@ -1141,6 +1143,53 @@ func (_c *QueryClient_Upgrade_Call) Return(_a0 upgradetypes.QueryClient) *QueryC
 }
 
 func (_c *QueryClient_Upgrade_Call) RunAndReturn(run func() upgradetypes.QueryClient) *QueryClient_Upgrade_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Verification provides a mock function with no fields
+func (_m *QueryClient) Verification() verificationv1.QueryClient {
+	ret := _m.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Verification")
+	}
+
+	var r0 verificationv1.QueryClient
+	if rf, ok := ret.Get(0).(func() verificationv1.QueryClient); ok {
+		r0 = rf()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(verificationv1.QueryClient)
+		}
+	}
+
+	return r0
+}
+
+// QueryClient_Verification_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Verification'
+type QueryClient_Verification_Call struct {
+	*mock.Call
+}
+
+// Verification is a helper method to define mock.On call
+func (_e *QueryClient_Expecter) Verification() *QueryClient_Verification_Call {
+	return &QueryClient_Verification_Call{Call: _e.mock.On("Verification")}
+}
+
+func (_c *QueryClient_Verification_Call) Run(run func()) *QueryClient_Verification_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *QueryClient_Verification_Call) Return(_a0 verificationv1.QueryClient) *QueryClient_Verification_Call {
+	_c.Call.Return(_a0)
+	return _c
+}
+
+func (_c *QueryClient_Verification_Call) RunAndReturn(run func() verificationv1.QueryClient) *QueryClient_Verification_Call {
 	_c.Call.Return(run)
 	return _c
 }
