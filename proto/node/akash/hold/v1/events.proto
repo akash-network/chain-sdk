@@ -1,0 +1,89 @@
+syntax = "proto3";
+package akash.hold.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos_proto/cosmos.proto";
+import "cosmos/base/v1beta1/coin.proto";
+
+import "akash/hold/v1/types.proto";
+
+option go_package = "pkg.akt.dev/go/node/hold/v1";
+
+// EventFundsHeld is emitted when coins meant for a pending wallet move to the
+// hold module account.
+message EventFundsHeld {
+  // Wallet is the pending wallet the coins are held for.
+  string wallet = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString",
+    (gogoproto.jsontag)   = "wallet",
+    (gogoproto.moretags)  = "yaml:\"wallet\""
+  ];
+
+  // Amount is the coins held.
+  repeated cosmos.base.v1beta1.Coin amount = 2 [
+    (gogoproto.nullable)     = false,
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins",
+    (gogoproto.jsontag)      = "amount",
+    (gogoproto.moretags)     = "yaml:\"amount\""
+  ];
+
+  // Source is the payout the coins came from.
+  Source source = 3 [
+    (gogoproto.jsontag)  = "source",
+    (gogoproto.moretags) = "yaml:\"source\""
+  ];
+}
+
+// EventHoldFailed is emitted when the unbonded coins of a pending wallet could
+// not be moved to the hold module account. The coins stay in the wallet.
+message EventHoldFailed {
+  // Wallet is the delegator as staking reported it; it may be empty or
+  // malformed when the staking event itself was.
+  string wallet = 1 [
+    (gogoproto.jsontag)  = "wallet",
+    (gogoproto.moretags) = "yaml:\"wallet\""
+  ];
+
+  // Amount is the coins that were not moved, when they could be parsed.
+  repeated cosmos.base.v1beta1.Coin amount = 2 [
+    (gogoproto.nullable)     = false,
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins",
+    (gogoproto.jsontag)      = "amount",
+    (gogoproto.moretags)     = "yaml:\"amount\""
+  ];
+
+  // Reason describes the failure.
+  string reason = 3 [
+    (gogoproto.jsontag)  = "reason",
+    (gogoproto.moretags) = "yaml:\"reason\""
+  ];
+}
+
+// EventPendingWalletAdded is emitted when a wallet joins the pending list.
+message EventPendingWalletAdded {
+  // Wallet is the wallet added.
+  string wallet = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString",
+    (gogoproto.jsontag)   = "wallet",
+    (gogoproto.moretags)  = "yaml:\"wallet\""
+  ];
+}
+
+// EventWithdrawAddressReset is emitted when a wallet joining the pending list
+// had a custom withdraw address, which is cleared so its rewards go to the
+// wallet itself.
+message EventWithdrawAddressReset {
+  // Wallet is the pending wallet.
+  string wallet = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString",
+    (gogoproto.jsontag)   = "wallet",
+    (gogoproto.moretags)  = "yaml:\"wallet\""
+  ];
+
+  // Previous is the withdraw address that was cleared.
+  string previous = 2 [
+    (cosmos_proto.scalar) = "cosmos.AddressString",
+    (gogoproto.jsontag)   = "previous",
+    (gogoproto.moretags)  = "yaml:\"previous\""
+  ];
+}

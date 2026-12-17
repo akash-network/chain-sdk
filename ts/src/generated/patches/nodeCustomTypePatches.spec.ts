@@ -1,3 +1,4 @@
+import { ResourceValue } from "../protos/akash/base/resources/v1beta4/resourcevalue.ts";
 import { CoinPrice, CollateralRatio } from "../protos/akash/bme/v1/types.ts";
 import { EventMintStatusChange } from "../protos/akash/bme/v1/events.ts";
 import { QueryStatusResponse } from "../protos/akash/bme/v1/query.ts";
@@ -7,6 +8,8 @@ import { AggregatedPrice, PriceDataState } from "../protos/akash/oracle/v1/price
 import { AggregatedPrice as AggregatedPrice$1, PriceDataState as PriceDataState$1 } from "../protos/akash/oracle/v2/prices.ts";
 import { EventPriceData } from "../protos/akash/oracle/v2/events.ts";
 import { MsgAddPriceEntry } from "../protos/akash/oracle/v2/msgs.ts";
+import { ReporterPolicy } from "../protos/akash/sink/v1/types.ts";
+import { Params } from "../protos/akash/sink/v1/params.ts";
 
 import { expect, describe, it } from "vitest";
 import { patches } from "./nodeCustomTypePatches.ts";
@@ -14,6 +17,10 @@ import { generateMessage, type MessageSchema } from "@test/helpers/generateMessa
 import type { TypePatches } from "../../sdk/client/types.ts";
 
 const messageTypes: Record<string, MessageSchema> = {
+  "akash.base.resources.v1beta4.ResourceValue": {
+    type: ResourceValue,
+    fields: [{name: "val",kind: "scalar",scalarType: 12,customType: "Int",},],
+  },
   "akash.bme.v1.CollateralRatio": {
     type: CollateralRatio,
     fields: [{name: "ratio",kind: "scalar",scalarType: 9,customType: "LegacyDec",},{name: "referencePrice",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
@@ -61,6 +68,14 @@ const messageTypes: Record<string, MessageSchema> = {
   "akash.oracle.v2.MsgAddPriceEntry": {
     type: MsgAddPriceEntry,
     fields: [{name: "price",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
+  },
+  "akash.sink.v1.ReporterPolicy": {
+    type: ReporterPolicy,
+    fields: [{name: "threshold",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
+  },
+  "akash.sink.v1.Params": {
+    type: Params,
+    fields: [{name: "reportersThreshold",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
   },
 };
 describe("nodeCustomTypePatches.ts", () => {

@@ -37,7 +37,7 @@ function gen_go() {
 	gen buf.gen.gogo.yaml
 
 	# shellcheck disable=SC2086
-	cp -r ./$1/* ./$2/
+	cp -R ./$1/* ./$2/
 }
 
 function gen_rust() {
@@ -57,14 +57,14 @@ function gen_rust() {
 	gen buf.gen.gogo.yaml
 
 	# shellcheck disable=SC2086
-	cp -r ./$1/* ./$2/
+	cp -R ./$1/* ./$2/
 }
 
 
 function gen_pulsar() {
 	gen buf.gen.pulsar.yaml
 
-	cp -r pulsar/akash/* go/node/
+	cp -R pulsar/akash/* go/node/
 }
 
 function gen_ts() {

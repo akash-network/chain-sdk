@@ -1,0 +1,46 @@
+syntax = "proto3";
+package akash.hold.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos_proto/cosmos.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "amino/amino.proto";
+
+option go_package = "pkg.akt.dev/go/node/hold/v1";
+
+// Source names the payout that sent coins to the hold module account.
+enum Source {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  // No source was supplied.
+  SOURCE_UNSPECIFIED = 0 [
+    (gogoproto.enumvalue_customname) = "SourceUnspecified"
+  ];
+  // A completed unbonding of the wallet's stake.
+  SOURCE_UNBONDING = 1 [
+    (gogoproto.enumvalue_customname) = "SourceUnbonding"
+  ];
+  // A distribution payout: rewards, commission or a community-pool spend.
+  SOURCE_DISTRIBUTION = 2 [
+    (gogoproto.enumvalue_customname) = "SourceDistribution"
+  ];
+}
+
+// Balance is the amount held for one wallet.
+message Balance {
+  // Address is the wallet the coins are held for.
+  string address = 1 [
+    (cosmos_proto.scalar) = "cosmos.AddressString",
+    (gogoproto.jsontag)   = "address",
+    (gogoproto.moretags)  = "yaml:\"address\""
+  ];
+
+  // Coins is the amount held.
+  repeated cosmos.base.v1beta1.Coin coins = 2 [
+    (gogoproto.nullable)     = false,
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins",
+    (gogoproto.jsontag)      = "coins",
+    (gogoproto.moretags)     = "yaml:\"coins\"",
+    (amino.dont_omitempty)   = true
+  ];
+}

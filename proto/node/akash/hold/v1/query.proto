@@ -1,0 +1,116 @@
+syntax = "proto3";
+package akash.hold.v1;
+
+import "google/api/annotations.proto";
+import "gogoproto/gogo.proto";
+import "cosmos_proto/cosmos.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "amino/amino.proto";
+
+import "akash/hold/v1/params.proto";
+import "akash/hold/v1/types.proto";
+
+option go_package = "pkg.akt.dev/go/node/hold/v1";
+
+// QueryParamsRequest is the request type for the Query/Params RPC method.
+message QueryParamsRequest {}
+
+// QueryParamsResponse is the response type for the Query/Params RPC method.
+message QueryParamsResponse {
+    // params defines the parameters of the module.
+    Params params = 1 [
+        (gogoproto.nullable)   = false,
+        (amino.dont_omitempty) = true
+    ];
+}
+
+// QueryPendingWalletsRequest selects a page of pending wallets.
+message QueryPendingWalletsRequest {
+    cosmos.base.query.v1beta1.PageRequest pagination = 1 [
+        (gogoproto.jsontag)  = "pagination",
+        (gogoproto.moretags) = "yaml:\"pagination\""
+    ];
+}
+
+// QueryPendingWalletsResponse returns pending wallets in key order.
+message QueryPendingWalletsResponse {
+    repeated string wallets = 1 [
+        (cosmos_proto.scalar) = "cosmos.AddressString",
+        (gogoproto.jsontag)   = "wallets",
+        (gogoproto.moretags)  = "yaml:\"wallets\""
+    ];
+
+    cosmos.base.query.v1beta1.PageResponse pagination = 2 [
+        (gogoproto.jsontag)  = "pagination",
+        (gogoproto.moretags) = "yaml:\"pagination\""
+    ];
+}
+
+// QueryBalanceRequest selects one wallet.
+message QueryBalanceRequest {
+    string address = 1 [
+        (cosmos_proto.scalar) = "cosmos.AddressString",
+        (gogoproto.jsontag)   = "address",
+        (gogoproto.moretags)  = "yaml:\"address\""
+    ];
+}
+
+// QueryBalanceResponse returns the coins held for a wallet and whether its
+// payouts are held. A wallet with nothing held has empty coins.
+message QueryBalanceResponse {
+    Balance balance = 1 [
+        (gogoproto.nullable) = false,
+        (gogoproto.jsontag)  = "balance",
+        (gogoproto.moretags) = "yaml:\"balance\""
+    ];
+
+    bool pending = 2 [
+        (gogoproto.jsontag)  = "pending",
+        (gogoproto.moretags) = "yaml:\"pending\""
+    ];
+}
+
+// QueryBalancesRequest selects a page of held balances.
+message QueryBalancesRequest {
+    cosmos.base.query.v1beta1.PageRequest pagination = 1 [
+        (gogoproto.jsontag)  = "pagination",
+        (gogoproto.moretags) = "yaml:\"pagination\""
+    ];
+}
+
+// QueryBalancesResponse returns held balances in key order.
+message QueryBalancesResponse {
+    repeated Balance balances = 1 [
+        (gogoproto.nullable) = false,
+        (gogoproto.jsontag)  = "balances",
+        (gogoproto.moretags) = "yaml:\"balances\""
+    ];
+
+    cosmos.base.query.v1beta1.PageResponse pagination = 2 [
+        (gogoproto.jsontag)  = "pagination",
+        (gogoproto.moretags) = "yaml:\"pagination\""
+    ];
+}
+
+// Query defines the gRPC querier service of the hold package.
+service Query {
+    // Params returns the hold parameters.
+    rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+        option (google.api.http).get = "/akash/hold/v1/params";
+    }
+
+    // PendingWallets returns the wallets whose payouts are held.
+    rpc PendingWallets(QueryPendingWalletsRequest) returns (QueryPendingWalletsResponse) {
+        option (google.api.http).get = "/akash/hold/v1/pending_wallets";
+    }
+
+    // Balance returns the coins held for one wallet.
+    rpc Balance(QueryBalanceRequest) returns (QueryBalanceResponse) {
+        option (google.api.http).get = "/akash/hold/v1/balances/{address}";
+    }
+
+    // Balances returns the coins held for every wallet.
+    rpc Balances(QueryBalancesRequest) returns (QueryBalancesResponse) {
+        option (google.api.http).get = "/akash/hold/v1/balances";
+    }
+}

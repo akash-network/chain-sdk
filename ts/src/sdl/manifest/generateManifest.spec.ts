@@ -40,7 +40,7 @@ describe(generateManifest.name, () => {
       const { result } = setup({ sdl });
 
       const cpuVal = result.groups[0].services[0].resources?.cpu?.units?.val;
-      expect(new TextDecoder().decode(cpuVal)).toBe("500");
+      expect(cpuVal).toBe(500n);
     });
 
     it("parses CPU units from string format", () => {
@@ -48,7 +48,7 @@ describe(generateManifest.name, () => {
       const { result } = setup({ sdl });
 
       const cpuVal = result.groups[0].services[0].resources?.cpu?.units?.val;
-      expect(new TextDecoder().decode(cpuVal)).toBe("100");
+      expect(cpuVal).toBe(100n);
     });
 
     it("parses memory size correctly", () => {
@@ -56,7 +56,7 @@ describe(generateManifest.name, () => {
       const { result } = setup({ sdl });
 
       const memVal = result.groups[0].services[0].resources?.memory?.quantity?.val;
-      expect(new TextDecoder().decode(memVal)).toBe("536870912");
+      expect(memVal).toBe(536870912n);
     });
 
     it("parses storage correctly", () => {
@@ -67,7 +67,7 @@ describe(generateManifest.name, () => {
       expect(storage).toHaveLength(1);
       expect(storage?.[0].name).toBe("default");
       const storageVal = storage?.[0].quantity?.val;
-      expect(new TextDecoder().decode(storageVal)).toBe("1073741824");
+      expect(storageVal).toBe(1073741824n);
     });
 
     it("parses storage params in ASC order", () => {
@@ -166,7 +166,7 @@ describe(generateManifest.name, () => {
       const { result } = setup({ sdl });
 
       const gpuVal = result.groups[0].services[0].resources?.gpu?.units?.val;
-      expect(new TextDecoder().decode(gpuVal)).toBe("0");
+      expect(gpuVal).toBe(0n);
     });
 
     it("handles GPU with units and vendor attributes", () => {
@@ -183,7 +183,7 @@ describe(generateManifest.name, () => {
       const { result } = setup({ sdl });
 
       const gpuVal = result.groups[0].services[0].resources?.gpu?.units?.val;
-      expect(new TextDecoder().decode(gpuVal)).toBe("1");
+      expect(gpuVal).toBe(1n);
       expect(result.groups[0].services[0].resources?.gpu?.attributes).toContainEqual({
         key: "vendor/nvidia/model/rtxa6000",
         value: "true",
@@ -206,6 +206,231 @@ describe(generateManifest.name, () => {
       expect(result.groups[0].services[0].resources?.gpu?.attributes).toContainEqual({
         key: "vendor/nvidia/model/rtxa6000/ram/48Gi/interface/pcie",
         value: "true",
+      });
+    });
+  });
+
+  describe("TEE configuration", () => {
+    it("projects tee cpu into service params with attestation true", () => {
+      const sdl = createBasicSdl();
+      sdl.services.web.params = { tee: "cpu" };
+      const { result } = setup({ sdl });
+
+      expect(result.groups[0].services[0].params?.tee).toEqual({ type: "cpu", attestation: true });
+    });
+
+    it("projects tee cpu-gpu into service params with attestation true", () => {
+      const sdl = createBasicSdl({
+        gpu: { units: 1, attributes: { vendor: { nvidia: [{ model: "a100" }] } } },
+      });
+      sdl.services.web.params = { tee: "cpu-gpu" };
+      const { result } = setup({ sdl });
+
+      expect(result.groups[0].services[0].params?.tee).toEqual({ type: "cpu-gpu", attestation: true });
+    });
+
+    it("omits tee from params when not set", () => {
+      const sdl = createBasicSdl();
+      sdl.services.web.params = { permissions: { read: ["logs"] } };
+      const { result } = setup({ sdl });
+
+      expect(result.groups[0].services[0].params?.tee).toBeUndefined();
+    });
+
+    it("projects tee cpu as a sorted tee/type group-spec requirement attribute", () => {
+      const sdl = createBasicSdl({ placementAttributes: { region: "us-west", zone: "z1" } });
+      sdl.services.web.params = { tee: "cpu" };
+      const { result } = setup({ sdl });
+
+      const attributes = result.groupSpecs[0].requirements?.attributes;
+      expect(attributes).toContainEqual({ key: "tee/type", value: "cpu" });
+      // attributes stay sorted by key (canonical on-chain ordering); tee/type
+      // sorts between region and zone.
+      expect(attributes?.map((a) => a.key)).toEqual(["region", "tee/type", "zone"]);
+    });
+
+    it("projects tee cpu-gpu as a tee/type group-spec requirement attribute", () => {
+      const sdl = createBasicSdl({
+        gpu: { units: 1, attributes: { vendor: { nvidia: [{ model: "a100" }] } } },
+      });
+      sdl.services.web.params = { tee: "cpu-gpu" };
+      const { result } = setup({ sdl });
+
+      expect(result.groupSpecs[0].requirements?.attributes).toContainEqual({ key: "tee/type", value: "cpu-gpu" });
+    });
+
+    it("adds no tee/type attribute when tee is not set", () => {
+      const sdl = createBasicSdl({ placementAttributes: { region: "us-west" } });
+      const { result } = setup({ sdl });
+
+      const attributes = result.groupSpecs[0].requirements?.attributes ?? [];
+      expect(attributes.some((a) => a.key === "tee/type")).toBe(false);
+    });
+
+    it("rejects conflicting tee types within the same placement group", () => {
+      const sdl: SDLInput = yaml`
+        version: "2.1"
+        services:
+          alpha:
+            image: nginx
+            expose:
+              - port: 80
+                as: 80
+                to:
+                  - global: true
+            params:
+              tee: cpu
+          beta:
+            image: nginx
+            expose:
+              - port: 81
+                as: 81
+                to:
+                  - global: true
+            params:
+              tee: cpu-gpu
+        profiles:
+          compute:
+            alpha:
+              resources:
+                cpu:
+                  units: 0.5
+                memory:
+                  size: 512Mi
+                storage:
+                  size: 512Mi
+            beta:
+              resources:
+                cpu:
+                  units: 0.5
+                memory:
+                  size: 512Mi
+                storage:
+                  size: 512Mi
+                gpu:
+                  units: 1
+                  attributes:
+                    vendor:
+                      nvidia:
+                        - model: a100
+          placement:
+            dcloud:
+              pricing:
+                alpha:
+                  denom: uakt
+                  amount: 1000
+                beta:
+                  denom: uakt
+                  amount: 1000
+        deployment:
+          alpha:
+            dcloud:
+              profile: alpha
+              count: 1
+          beta:
+            dcloud:
+              profile: beta
+              count: 1
+      `;
+
+      const result = generateManifest(sdl);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.value).toContainEqual(expect.objectContaining({
+          instancePath: "/services/beta/params/tee",
+          keyword: "tee",
+          message: expect.stringContaining("conflicting tee types"),
+        }));
+      }
+    });
+
+    it("emits a single tee/type attribute for two same-tee services sharing a group", () => {
+      const sdl: SDLInput = yaml`
+        version: "2.1"
+        services:
+          alpha:
+            image: nginx
+            expose:
+              - port: 80
+                as: 80
+                to:
+                  - global: true
+            params:
+              tee: cpu
+          beta:
+            image: nginx
+            expose:
+              - port: 81
+                as: 81
+                to:
+                  - global: true
+            params:
+              tee: cpu
+        profiles:
+          compute:
+            alpha:
+              resources:
+                cpu:
+                  units: 0.5
+                memory:
+                  size: 512Mi
+                storage:
+                  size: 512Mi
+            beta:
+              resources:
+                cpu:
+                  units: 0.5
+                memory:
+                  size: 512Mi
+                storage:
+                  size: 512Mi
+          placement:
+            dcloud:
+              pricing:
+                alpha:
+                  denom: uakt
+                  amount: 1000
+                beta:
+                  denom: uakt
+                  amount: 1000
+        deployment:
+          alpha:
+            dcloud:
+              profile: alpha
+              count: 1
+          beta:
+            dcloud:
+              profile: beta
+              count: 1
+      `;
+      const { result } = setup({ sdl });
+
+      const teeAttributes = (result.groupSpecs[0].requirements?.attributes ?? []).filter((a) => a.key === "tee/type");
+      expect(teeAttributes).toEqual([{ key: "tee/type", value: "cpu" }]);
+    });
+
+    // Cross-check the projected group-spec attributes against the Go parser's
+    // golden output for the shared TEE parity fixtures (generated by
+    // `make generate-sdl-fixtures`). This locks bit-for-bit parity with
+    // go/sdl/groupBuilder_v2_1.go's `tee/type` projection.
+    describe("Go parser parity (group-spec attributes)", () => {
+      const TESTDATA_ROOT = path.join(__dirname, "../../../../testdata/sdl");
+
+      it.each([
+        ["tee-cpu", "cpu"],
+        ["tee-cpu-gpu", "cpu-gpu"],
+      ])("matches Go group-spec requirement attributes for the %s fixture", (fixture, teeType) => {
+        const input = fs.readFileSync(path.join(TESTDATA_ROOT, "input/v2.1", fixture, "input.yaml"), "utf8");
+        const sdl = yaml.raw<SDLInput>(input);
+        const { result } = setup({ sdl });
+
+        const golden = JSON.parse(
+          fs.readFileSync(path.join(TESTDATA_ROOT, "output-fixtures/v2.1", fixture, "group-specs.json"), "utf8"),
+        );
+
+        expect(result.groupSpecs).toHaveLength(golden.length);
+        expect(result.groupSpecs[0].requirements?.attributes).toEqual(golden[0].requirements.attributes);
+        expect(result.groupSpecs[0].requirements?.attributes).toContainEqual({ key: "tee/type", value: teeType });
       });
     });
   });
@@ -461,6 +686,74 @@ describe(generateManifest.name, () => {
       expect(httpOptions?.nextTries).toBe(24);
       expect(httpOptions?.nextTimeout).toBe(48);
       expect(httpOptions?.nextCases).toEqual(["500"]);
+    });
+
+    it("handles HTTP proxy options", () => {
+      const sdl = createBasicSdl({
+        expose: [
+          {
+            port: 80,
+            as: 80,
+            to: [{ global: true }],
+            http_options: {
+              proxy: {
+                buffering_disable: true,
+                buffer_size: 4096,
+                buffers_number: 8,
+                buffers_size: 4096,
+                busy_buffers_size: 8192,
+                connect_timeout: 5000,
+              },
+            },
+          },
+        ],
+      });
+      const { result } = setup({ sdl });
+
+      const proxy = result.groups[0].services[0].expose[0].httpOptions?.proxy;
+      expect(proxy?.bufferingDisable).toBe(true);
+      expect(proxy?.bufferSize).toBe(4096);
+      expect(proxy?.buffersNumber).toBe(8);
+      expect(proxy?.buffersSize).toBe(4096);
+      expect(proxy?.busyBuffersSize).toBe(8192);
+      expect(proxy?.connectTimeout).toBe(5000);
+    });
+
+    it("omits HTTP proxy options when the proxy block is empty", () => {
+      const sdl = createBasicSdl({
+        expose: [
+          {
+            port: 80,
+            as: 80,
+            to: [{ global: true }],
+            http_options: { proxy: {} },
+          },
+        ],
+      });
+      const { result } = setup({ sdl });
+
+      expect(result.groups[0].services[0].expose[0].httpOptions?.proxy).toBeUndefined();
+    });
+
+    it("rejects HTTP proxy options with buffers_number but no buffers_size", () => {
+      const sdl = createBasicSdl({
+        expose: [
+          {
+            port: 80,
+            as: 80,
+            to: [{ global: true }],
+            http_options: { proxy: { buffers_number: 8 } },
+          },
+        ],
+      });
+
+      // The paired-field rule is enforced by the schema, so the SDL is rejected at
+      // validation time rather than throwing later when the manifest is built.
+      const result = generateManifest(sdl);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.value).toContainEqual(expect.objectContaining({ keyword: "dependencies" }));
+      }
     });
 
     it("handles accept hosts", () => {
@@ -806,6 +1099,45 @@ describe(generateManifest.name, () => {
     });
   });
 
+  describe("reclamation", () => {
+    it.each([
+      ["24h", "86400"],
+      ["30m", "1800"],
+      ["720h", "2592000"],
+      ["8760h", "31536000"],
+    ])("surfaces min_window %j as a proto Duration (%s seconds)", (minWindow, seconds) => {
+      const { result } = setup({ sdl: createBasicSdl({ reclamation: { min_window: minWindow } }) });
+      expect(result.reclamation?.minWindow?.seconds.toString()).toBe(seconds);
+      expect(result.reclamation?.minWindow?.nanos).toBe(0);
+    });
+
+    it("leaves reclamation undefined when no block is present", () => {
+      const { result } = setup();
+      expect(result.reclamation).toBeUndefined();
+    });
+
+    // Compound ("1h30m"), fractional ("1.5h") and sub-second ("500ms") forms are
+    // accepted by Go's `time.ParseDuration` but rejected by the stricter SDL
+    // schema pattern (`^[1-9][0-9]*(s|m|h)$`).
+    it.each(["abc", "0s", "-1h", "100", "1h30m", "1.5h", "500ms"])("rejects an invalid min_window %j", (minWindow) => {
+      const result = generateManifest(createBasicSdl({ reclamation: { min_window: minWindow } }));
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.value).toContainEqual(expect.objectContaining({
+          instancePath: "/reclamation/min_window",
+        }));
+      }
+    });
+
+    it("exposes reclamation as a lazy, memoized getter", () => {
+      const { result } = setup({ sdl: createBasicSdl({ reclamation: { min_window: "24h" } }) });
+      // It's a getter (computed on access, not eagerly)...
+      expect(Object.getOwnPropertyDescriptor(result, "reclamation")?.get).toBeTypeOf("function");
+      // ...and memoized: repeated reads return the same instance.
+      expect(result.reclamation).toBe(result.reclamation);
+    });
+  });
+
   function setup(input?: {
     sdl: SDLInput;
   }) {
@@ -837,6 +1169,7 @@ describe(generateManifest.name, () => {
     credentials?: SDLInput["services"][string]["credentials"];
     expose?: SDLInput["services"][string]["expose"];
     endpoints?: SDLInput["endpoints"];
+    reclamation?: SDLInput["reclamation"];
   } = {}): SDLInput {
     const {
       port = 80,
@@ -880,6 +1213,7 @@ describe(generateManifest.name, () => {
             profile: web
             count: 1
       endpoints: ${input.endpoints}
+      reclamation: ${input.reclamation}
     `;
   }
 

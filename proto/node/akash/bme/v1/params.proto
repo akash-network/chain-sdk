@@ -55,4 +55,13 @@ message Params {
   // max_pending_attempts is the maximum number of EndBlocker processing attempts
   // for a pending record before it is canceled. Applies to retriable errors only.
   uint32 max_pending_attempts = 10;
+
+  // act_dest lists the bech32 addresses that modules may move an account's
+  // ACT to while bank's send-enabled flag for ACT is off, as escrow deposits,
+  // bme burns, distribution deposits and fees do. It does not let accounts
+  // send ACT anywhere themselves: MsgSend, MsgMultiSend, IBC transfers and
+  // contract funds still check the flag. Payouts from module accounts are not
+  // limited. Removing escrow's address stops ACT deposits, and removing bme's
+  // stops ACT burns.
+  repeated string act_dest = 11;
 }

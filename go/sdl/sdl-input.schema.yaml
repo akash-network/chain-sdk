@@ -37,6 +37,15 @@ definitions:
       - off
     type: string
 
+  httpTimeout:
+    description: HTTP timeout. Integers and unitless strings are milliseconds; duration strings use ms, s, m, or h. The normalized value must fit uint32 milliseconds.
+    oneOf:
+      - type: integer
+        minimum: 0
+        maximum: 4294967295
+      - type: string
+        pattern: '^[0-9]+(ms|s|m|h)?$'
+
   priceCoin:
     description: Price definition with amount and denomination
     additionalProperties: false
@@ -224,6 +233,21 @@ properties:
                   additionalProperties: false
                   properties:
                     attributes:
+                      additionalProperties: false
+                      description: |
+                        CPU attributes. `arch` is the only recognised key, and it
+                        is optional: omitting it leaves the group spec with zero
+                        CPU attributes, which is what every pre-arch deployment
+                        already has. There is deliberately no default — writing an
+                        implicit `amd64` would change the group spec of every
+                        existing deployment and break bid matching.
+                        Mirrors `v2CPUAttributes.UnmarshalYAML` in go/sdl/cpu.go.
+                      properties:
+                        arch:
+                          enum:
+                            - amd64
+                            - arm64
+                          type: string
                       type: object
                     units:
                       oneOf:
@@ -268,6 +292,31 @@ properties:
                                     type: object
                                 - type: 'null'
                           type: object
+                        interconnect:
+                          description: |
+                            Opt this resource into GPU interconnect.
+                            Accepts two forms:
+                              - `[]` (empty sequence) — implicit group,
+                                the parser auto-names it `auto` within
+                                the placement. All services that opt in
+                                with `[]` under one placement land in
+                                the same `auto` group.
+                              - `{ group: <name> }` — explicit named
+                                group. The name `auto` is reserved.
+                            The bare boolean `true` is no longer
+                            accepted. Fabric (InfiniBand vs RoCE) is
+                            chosen by the provider, not the SDL.
+                          oneOf:
+                            - type: array
+                              maxItems: 0
+                            - additionalProperties: false
+                              properties:
+                                group:
+                                  type: string
+                                  minLength: 1
+                              required:
+                                - group
+                              type: object
                       type: object
                     units:
                       oneOf:
@@ -409,16 +458,51 @@ properties:
                       next_tries:
                         type: integer
                         minimum: 0
+                      proxy:
+                        additionalProperties: false
+                        description: >-
+                          Optional proxy tuning for this route. All fields are optional and
+                          buffers_number and buffers_size must be set together (both present and >= 1);
+                          an empty block is unset.
+                        dependencies:
+                          buffers_number:
+                            - buffers_size
+                          buffers_size:
+                            - buffers_number
+                        properties:
+                          buffer_size:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                            description: Proxy buffer size in bytes
+                          buffering_disable:
+                            type: boolean
+                            description: Disable proxy response buffering when true
+                          buffers_number:
+                            type: integer
+                            minimum: 1
+                            maximum: 4294967295
+                            description: Number of proxy buffers
+                          buffers_size:
+                            type: integer
+                            minimum: 1
+                            maximum: 4294967295
+                            description: Size of each proxy buffer in bytes
+                          busy_buffers_size:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                            description: Proxy busy buffers size in bytes
+                          connect_timeout:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                            description: Proxy connect timeout in milliseconds
+                        type: object
                       read_timeout:
-                        type: integer
-                        minimum: 0
-                        maximum: 60000
-                        description: Read timeout in milliseconds (max 60 seconds)
+                        $ref: '#/definitions/httpTimeout'
                       send_timeout:
-                        type: integer
-                        minimum: 0
-                        maximum: 60000
-                        description: Send timeout in milliseconds (max 60 seconds)
+                        $ref: '#/definitions/httpTimeout'
                     type: object
                   port:
                     $ref: '#/definitions/portNumber'
@@ -476,6 +560,11 @@ properties:
                       - events
                   type: array
               type: object
+            tee:
+              type: string
+              enum:
+                - cpu
+                - cpu-gpu
           type: object
       required:
         - image
@@ -492,10 +581,10 @@ properties:
     properties:
       min_window:
         type: string
+        pattern: "^[1-9][0-9]*(s|m|h)$"
         description: >-
-          Minimum reclamation window duration the tenant requires.
-          Go duration format (e.g. "1h", "24h", "720h").
-        minLength: 1
+          Minimum reclamation window the tenant requires, as a whole number
+          followed by a unit (s, m, or h). E.g. "1h", "24h", "720h".
     required:
       - min_window
     type: object

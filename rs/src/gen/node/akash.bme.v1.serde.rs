@@ -3981,6 +3981,9 @@ impl serde::Serialize for Params {
         if self.max_pending_attempts != 0 {
             len += 1;
         }
+        if !self.act_dest.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("akash.bme.v1.Params", len)?;
         if self.circuit_breaker_warn_threshold != 0 {
             struct_ser.serialize_field("circuitBreakerWarnThreshold", &self.circuit_breaker_warn_threshold)?;
@@ -4011,6 +4014,9 @@ impl serde::Serialize for Params {
         if self.max_pending_attempts != 0 {
             struct_ser.serialize_field("maxPendingAttempts", &self.max_pending_attempts)?;
         }
+        if !self.act_dest.is_empty() {
+            struct_ser.serialize_field("actDest", &self.act_dest)?;
+        }
         struct_ser.end()
     }
 }
@@ -4039,6 +4045,8 @@ impl<'de> serde::Deserialize<'de> for Params {
             "minMint",
             "max_pending_attempts",
             "maxPendingAttempts",
+            "act_dest",
+            "actDest",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4052,6 +4060,7 @@ impl<'de> serde::Deserialize<'de> for Params {
             MaxEndblockerRecords,
             MinMint,
             MaxPendingAttempts,
+            ActDest,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -4082,6 +4091,7 @@ impl<'de> serde::Deserialize<'de> for Params {
                             "maxEndblockerRecords" | "max_endblocker_records" => Ok(GeneratedField::MaxEndblockerRecords),
                             "minMint" | "min_mint" => Ok(GeneratedField::MinMint),
                             "maxPendingAttempts" | "max_pending_attempts" => Ok(GeneratedField::MaxPendingAttempts),
+                            "actDest" | "act_dest" => Ok(GeneratedField::ActDest),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -4110,6 +4120,7 @@ impl<'de> serde::Deserialize<'de> for Params {
                 let mut max_endblocker_records__ = None;
                 let mut min_mint__ = None;
                 let mut max_pending_attempts__ = None;
+                let mut act_dest__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::CircuitBreakerWarnThreshold => {
@@ -4182,6 +4193,12 @@ impl<'de> serde::Deserialize<'de> for Params {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::ActDest => {
+                            if act_dest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("actDest"));
+                            }
+                            act_dest__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Params {
@@ -4194,6 +4211,7 @@ impl<'de> serde::Deserialize<'de> for Params {
                     max_endblocker_records: max_endblocker_records__.unwrap_or_default(),
                     min_mint: min_mint__.unwrap_or_default(),
                     max_pending_attempts: max_pending_attempts__.unwrap_or_default(),
+                    act_dest: act_dest__.unwrap_or_default(),
                 })
             }
         }

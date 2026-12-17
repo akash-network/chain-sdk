@@ -4,10 +4,11 @@ import { GPU } from "../../generated/protos/akash/base/resources/v1beta4/gpu.ts"
 import { Memory } from "../../generated/protos/akash/base/resources/v1beta4/memory.ts";
 import { Resources } from "../../generated/protos/akash/base/resources/v1beta4/resources.ts";
 import { Storage } from "../../generated/protos/akash/base/resources/v1beta4/storage.ts";
+import { DeploymentReclamation } from "../../generated/protos/akash/deployment/v1/deployment.ts";
 import { GroupSpec } from "../../generated/protos/akash/deployment/v1beta4/groupspec.ts";
 import { ResourceUnit } from "../../generated/protos/akash/deployment/v1beta4/resourceunit.ts";
 import { Group } from "../../generated/protos/akash/manifest/v2beta3/group.ts";
-import { ImageCredentials, Service, ServiceParams, StorageParams } from "../../generated/protos/akash/manifest/v2beta3/service.ts";
+import { ImageCredentials, Service, ServiceParams, StorageParams, TEEParams } from "../../generated/protos/akash/manifest/v2beta3/service.ts";
 import { ServiceExpose } from "../../generated/protos/akash/manifest/v2beta3/serviceexpose.ts";
 import type { ValidationError } from "../../utils/jsonSchemaValidation.ts";
 import { castArray } from "../utils.ts";
@@ -18,21 +19,25 @@ import {
   buildResourceAttributes,
   buildServiceEndpoints,
   buildStorageAttributes,
+  compareStrings,
   computeEndpointSequenceNumbers,
-  encodeResourceValue,
   parseCpuUnits,
   parseGpuUnits,
   parseMemoryBytes,
   parseServiceProto,
   parseStorageBytes,
+  resolveInterconnectGroup,
   type SDLCompute,
   type SDLService,
+  sortedExposeTargets,
   transformGpuAttributes,
 } from "./manifestUtils.ts";
+import { minWindowToDuration } from "./reclamationDuration.ts";
 
 export interface GenerateManifestOkResult {
   groups: Group[];
   groupSpecs: GroupSpec[];
+  reclamation?: DeploymentReclamation;
 }
 
 export type Manifest = GenerateManifestOkResult["groups"];
@@ -47,6 +52,7 @@ export function generateManifest(sdl: SDLInput): GenerateManifestResult {
   const groupsMap = new Map<string, {
     dgroup: GroupSpec;
     boundComputes: Record<string, number>;
+    teeType?: string;
   }>();
   const resourceIds = new Map<string, number>();
 
@@ -62,10 +68,10 @@ export function generateManifest(sdl: SDLInput): GenerateManifestResult {
     }
   }
   for (const list of deploymentsByPlacement.values()) {
-    list.sort(([a], [b]) => a.localeCompare(b));
+    list.sort(([a], [b]) => compareStrings(a, b));
   }
 
-  const services = Object.entries(sdl.services).sort(([a], [b]) => a.localeCompare(b));
+  const services = Object.entries(sdl.services).sort(([a], [b]) => compareStrings(a, b));
 
   for (const [svcName, service] of services) {
     for (const [placementName, svcdepl] of Object.entries(sdl.deployment[svcName])) {
@@ -93,9 +99,17 @@ export function generateManifest(sdl: SDLInput): GenerateManifestResult {
             }),
           }),
           boundComputes: {},
+          teeType: undefined,
         };
 
         groupsMap.set(placementName, group);
+      }
+
+      const teeType = service.params?.tee;
+      if (teeType && !group.teeType) {
+        group.teeType = teeType;
+        group.dgroup.requirements!.attributes.push({ key: "tee/type", value: teeType });
+        group.dgroup.requirements!.attributes.sort((a, b) => compareStrings(a.key, b.key));
       }
 
       const profileKey = `${placementName}:${svcdepl.profile}`;
@@ -128,23 +142,37 @@ export function generateManifest(sdl: SDLInput): GenerateManifestResult {
         group.dgroup.resources[location].resource!.endpoints.push(
           ...buildServiceEndpoints(service, endpointSequenceNumbers),
         );
-      }
-    }
-  }
 
-  for (const group of groupsMap.values()) {
-    for (const resourceUnit of group.dgroup.resources) {
-      resourceUnit.resource!.endpoints.sort(
-        (a, b) => a.kind - b.kind || a.sequenceNumber - b.sequenceNumber,
-      );
+        // Go re-sorts only when it merges a second service into an already-bound
+        // profile, and `Endpoints.Less` compares the sequence number alone — kind
+        // is not part of the ordering, so equal-sequence endpoints keep the order
+        // the services were merged in. Sorting on kind too, or sorting the
+        // single-service case, produces a different group spec than the chain.
+        group.dgroup.resources[location].resource!.endpoints.sort(
+          (a, b) => a.sequenceNumber - b.sequenceNumber,
+        );
+      }
     }
   }
 
   const sortedGroupNames = [...groupsMap.keys()].sort();
   let groups: Group[] | undefined;
   let groupSpecs: GroupSpec[] | undefined;
+  let reclamation: DeploymentReclamation | undefined;
 
   const manifest = {
+    // reclamation is a `MsgCreateDeployment` field, not a manifest group, and is
+    // not needed in every call — so it's lazy like `groups`/`groupSpecs`.
+    // `validateSDL` (run above) already guaranteed `min_window` is valid, so
+    // `minWindowToDuration` never throws here.
+    get reclamation() {
+      if (sdl.reclamation && !reclamation) {
+        reclamation = DeploymentReclamation.fromPartial({
+          minWindow: minWindowToDuration(sdl.reclamation.min_window),
+        });
+      }
+      return reclamation;
+    },
     get groups() {
       groups ??= sortedGroupNames.map((placementName) => {
         const deployments = deploymentsByPlacement.get(placementName)!;
@@ -192,21 +220,21 @@ function buildResources(
   return Resources.fromPartial({
     id,
     cpu: CPU.fromPartial({
-      units: { val: encodeResourceValue(parseCpuUnits(res.cpu)) },
+      units: { val: parseCpuUnits(res.cpu) },
       attributes: cpuAttributes,
     }),
     memory: Memory.fromPartial({
-      quantity: { val: encodeResourceValue(parseMemoryBytes(res.memory)) },
+      quantity: { val: parseMemoryBytes(res.memory) },
     }),
     storage: castArray(res.storage).map((s) =>
       Storage.fromPartial({
         name: s.name || "default",
-        quantity: { val: encodeResourceValue(parseStorageBytes(s.size)) },
+        quantity: { val: parseStorageBytes(s.size) },
         attributes: buildStorageAttributes(s.attributes),
       }),
     ),
     gpu: GPU.fromPartial({
-      units: { val: encodeResourceValue(parseGpuUnits(res.gpu)) },
+      units: { val: parseGpuUnits(res.gpu) },
       attributes: gpuAttributes,
     }),
     endpoints: buildServiceEndpoints(service, endpointSequenceNumbers),
@@ -232,6 +260,15 @@ function buildManifestService(
 
   const params = buildParams(service);
 
+  // The interconnect group lives under gpu.attributes.interconnect (either
+  // `[]` for the implicit `auto` group or `{ group: <name> }` for an
+  // explicit name) and propagates to the off-chain manifest's
+  // Service.interconnectGroup field so the provider's workload builder
+  // can label pods for per-group anti-affinity. The same value is also
+  // emitted into Resources.GPU.Attributes by transformGpuAttributes —
+  // both consumers (bid engine vs. workload builder) see it.
+  const interconnectGroup = resolveInterconnectGroup(compute.resources.gpu?.attributes?.interconnect);
+
   return Service.fromPartial({
     name,
     image: service.image,
@@ -243,6 +280,7 @@ function buildManifestService(
     expose: buildManifestExpose(service, endpointSequenceNumbers),
     params,
     credentials,
+    interconnectGroup,
   });
 }
 
@@ -267,6 +305,13 @@ function buildParams(service: SDLService): ServiceParams | undefined {
     (result as unknown as Record<string, unknown>).permissions = service.params.permissions;
   }
 
+  // Project TEE onto the manifest, mirroring Go's groupBuilder
+  // (params.TEE = {Type, Attestation: true}). `attestation` is hard-coded true
+  // (not an input knob); the provider injects the attestation sidecar.
+  if (service.params.tee) {
+    result.tee = TEEParams.fromPartial({ type: service.params.tee, attestation: true });
+  }
+
   return result;
 }
 
@@ -274,27 +319,17 @@ function buildManifestExpose(
   service: SDLService,
   endpointSequenceNumbers: Record<string, number>,
 ): ServiceExpose[] {
-  return (service.expose ?? [])
-    .flatMap((expose) =>
-      (expose.to ?? []).map((to) =>
-        ServiceExpose.fromPartial({
-          port: expose.port,
-          externalPort: expose.as,
-          proto: parseServiceProto(expose.proto),
-          service: to.service || "",
-          global: to.global || false,
-          hosts: expose.accept || [],
-          httpOptions: buildHttpOptions(expose.http_options),
-          ip: to.ip || "",
-          endpointSequenceNumber: endpointSequenceNumbers[to.ip!],
-        }),
-      ),
-    )
-    .sort((a, b) => {
-      if (a.service !== b.service) return a.service.localeCompare(b.service);
-      if (a.port !== b.port) return a.port - b.port;
-      if (a.proto !== b.proto) return a.proto.localeCompare(b.proto);
-      if (a.global !== b.global) return a.global ? -1 : 1;
-      return 0;
-    });
+  return sortedExposeTargets(service).map(({ expose, to }) =>
+    ServiceExpose.fromPartial({
+      port: expose.port,
+      externalPort: expose.as,
+      proto: parseServiceProto(expose.proto),
+      service: to.service || "",
+      global: to.global || false,
+      hosts: expose.accept || [],
+      httpOptions: buildHttpOptions(expose.http_options),
+      ip: to.ip || "",
+      endpointSequenceNumber: endpointSequenceNumbers[to.ip!],
+    }),
+  );
 }

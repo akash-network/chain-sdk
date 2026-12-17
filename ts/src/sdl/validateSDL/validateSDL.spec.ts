@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { DeepPartial } from "../../encoding/typeEncodingHelpers.ts";
 import type { NetworkId } from "../../network/index.ts";
 import { AKT_DENOM } from "../../network/index.ts";
+import { MAX_HTTP_TIMEOUT_MILLISECONDS } from "../httpTimeout.ts";
 import { type SDLInput, validateSDL } from "./validateSDL.ts";
 
 describe(validateSDL.name, () => {
@@ -610,6 +611,172 @@ describe(validateSDL.name, () => {
               },
             },
           },
+        },
+      });
+
+      expect(validate()).toBeUndefined();
+    });
+  });
+
+  describe("TEE validation", () => {
+    it("returns an error when tee is cpu-gpu but no GPU resources are defined", () => {
+      const { validate } = setup({
+        services: { web: { params: { tee: "cpu-gpu" } } },
+      });
+
+      const errors = validate();
+
+      expect(errors).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining("tee type requires gpu resources"),
+        instancePath: "/services/web/params/tee",
+        keyword: "required",
+      }));
+    });
+
+    it("returns an error when tee is cpu-gpu but GPU units is 0", () => {
+      const { validate } = setup({
+        profiles: {
+          compute: {
+            web: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: { units: 0 },
+              },
+            },
+          },
+        },
+        services: { web: { params: { tee: "cpu-gpu" } } },
+      });
+
+      const errors = validate();
+
+      expect(errors).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining("tee type requires gpu resources"),
+        instancePath: "/services/web/params/tee",
+        keyword: "required",
+      }));
+    });
+
+    it("accepts tee cpu-gpu when GPU resources are defined", () => {
+      const { validate } = setup({
+        profiles: {
+          compute: {
+            web: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: { units: 1, attributes: { vendor: { nvidia: [] } } },
+              },
+            },
+          },
+        },
+        services: { web: { params: { tee: "cpu-gpu" } } },
+      });
+
+      expect(validate()).toBeUndefined();
+    });
+
+    it("accepts tee cpu without GPU resources", () => {
+      const { validate } = setup({
+        services: { web: { params: { tee: "cpu" } } },
+      });
+
+      expect(validate()).toBeUndefined();
+    });
+
+    it("returns an error when two services in the same placement group declare conflicting tee types", () => {
+      const { validate } = setup({
+        services: {
+          web: { params: { tee: "cpu" } },
+          gpuapp: {
+            image: "nginx:latest",
+            expose: [{ port: 81, as: 81, to: [{ global: true }] }],
+            params: { tee: "cpu-gpu" },
+          },
+        },
+        profiles: {
+          compute: {
+            gpuapp: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: { units: 1, attributes: { vendor: { nvidia: [] } } },
+              },
+            },
+          },
+          placement: {
+            dcloud: { pricing: { gpuapp: { amount: "1000", denom: AKT_DENOM } } },
+          },
+        },
+        deployment: {
+          gpuapp: { dcloud: { count: 1, profile: "gpuapp" } },
+        },
+      });
+
+      expect(validate()).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining(`conflicting tee types in placement group "dcloud"`),
+        instancePath: "/services/gpuapp/params/tee",
+        keyword: "tee",
+      }));
+    });
+
+    it("accepts two services in the same placement group sharing a tee type", () => {
+      const { validate } = setup({
+        services: {
+          web: { params: { tee: "cpu" } },
+          worker: {
+            image: "nginx:latest",
+            expose: [{ port: 81, as: 81, to: [{ global: true }] }],
+            params: { tee: "cpu" },
+          },
+        },
+        profiles: {
+          compute: {
+            worker: { resources: { cpu: { units: 1 }, memory: { size: "512Mi" }, storage: { size: "1Gi" } } },
+          },
+          placement: {
+            dcloud: { pricing: { worker: { amount: "1000", denom: AKT_DENOM } } },
+          },
+        },
+        deployment: {
+          worker: { dcloud: { count: 1, profile: "worker" } },
+        },
+      });
+
+      expect(validate()).toBeUndefined();
+    });
+
+    it("accepts conflicting tee types across different placement groups", () => {
+      const { validate } = setup({
+        services: {
+          web: { params: { tee: "cpu" } },
+          gpuapp: {
+            image: "nginx:latest",
+            expose: [{ port: 81, as: 81, to: [{ global: true }] }],
+            params: { tee: "cpu-gpu" },
+          },
+        },
+        profiles: {
+          compute: {
+            gpuapp: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: { units: 1, attributes: { vendor: { nvidia: [] } } },
+              },
+            },
+          },
+          placement: {
+            dcloud2: { pricing: { gpuapp: { amount: "1000", denom: AKT_DENOM } } },
+          },
+        },
+        deployment: {
+          gpuapp: { dcloud2: { count: 1, profile: "gpuapp" } },
         },
       });
 
@@ -1246,7 +1413,7 @@ describe(validateSDL.name, () => {
       }));
     });
 
-    it("returns an error when read_timeout exceeds 60000ms", () => {
+    it("returns an error when read_timeout exceeds the manifest maximum in milliseconds", () => {
       const { validate } = setup({
         services: {
           web: {
@@ -1256,7 +1423,7 @@ describe(validateSDL.name, () => {
               as: 80,
               to: [{ global: true }],
               http_options: {
-                read_timeout: 60001,
+                read_timeout: MAX_HTTP_TIMEOUT_MILLISECONDS + 1,
               },
             }],
           },
@@ -1269,11 +1436,11 @@ describe(validateSDL.name, () => {
         message: expect.stringContaining("\"read_timeout\""),
       }));
       expect(errors).toContainEqual(expect.objectContaining({
-        message: expect.stringContaining("60000"),
+        message: expect.stringContaining("4294967295"),
       }));
     });
 
-    it("returns an error when send_timeout exceeds 60000ms", () => {
+    it("returns an error when a duration exceeds the manifest maximum", () => {
       const { validate } = setup({
         services: {
           web: {
@@ -1283,7 +1450,7 @@ describe(validateSDL.name, () => {
               as: 80,
               to: [{ global: true }],
               http_options: {
-                send_timeout: 60001,
+                send_timeout: "1194h",
               },
             }],
           },
@@ -1293,10 +1460,8 @@ describe(validateSDL.name, () => {
       const errors = validate();
 
       expect(errors).toContainEqual(expect.objectContaining({
-        message: expect.stringContaining("\"send_timeout\""),
-      }));
-      expect(errors).toContainEqual(expect.objectContaining({
-        message: expect.stringContaining("60000"),
+        message: expect.stringContaining("4294967295"),
+        instancePath: "/services/web/expose/0/http_options/send_timeout",
       }));
     });
 
@@ -1311,8 +1476,8 @@ describe(validateSDL.name, () => {
               to: [{ global: true }],
               http_options: {
                 max_body_size: 104857600,
-                read_timeout: 60000,
-                send_timeout: 60000,
+                read_timeout: "60s",
+                send_timeout: "1h",
                 next_tries: 3,
                 next_timeout: 0,
                 next_cases: ["error", "timeout"],
@@ -1323,6 +1488,118 @@ describe(validateSDL.name, () => {
       });
 
       expect(validate()).toBeUndefined();
+    });
+
+    it("accepts a valid http_options.proxy block", () => {
+      const { validate } = setup({
+        services: {
+          web: {
+            image: "nginx:latest",
+            expose: [{
+              port: 80,
+              as: 80,
+              to: [{ global: true }],
+              http_options: {
+                proxy: {
+                  buffering_disable: true,
+                  buffer_size: 4096,
+                  buffers_number: 8,
+                  buffers_size: 4096,
+                  busy_buffers_size: 8192,
+                  connect_timeout: 5000,
+                },
+              },
+            }],
+          },
+        },
+      });
+
+      expect(validate()).toBeUndefined();
+    });
+
+    it("returns an error when http_options.proxy has an unknown key", () => {
+      const { validate } = setup({
+        services: {
+          web: {
+            image: "nginx:latest",
+            expose: [{
+              port: 80,
+              as: 80,
+              to: [{ global: true }],
+              http_options: {
+                proxy: { bogus: 1 },
+              },
+            }],
+          },
+        },
+      } as unknown as DeepPartial<SDLInput>);
+
+      const errors = validate();
+
+      expect(errors).toContainEqual(expect.objectContaining({
+        keyword: "additionalProperties",
+        params: { additionalProperty: "bogus" },
+      }));
+    });
+
+    it("returns an error when buffers_number is set without buffers_size", () => {
+      const { validate } = setup({
+        services: {
+          web: {
+            image: "nginx:latest",
+            expose: [{
+              port: 80,
+              as: 80,
+              to: [{ global: true }],
+              http_options: {
+                proxy: { buffers_number: 8 },
+              },
+            }],
+          },
+        },
+      });
+
+      expect(validate()).toContainEqual(expect.objectContaining({ keyword: "dependencies" }));
+    });
+
+    it("returns an error when buffers_size is set without buffers_number", () => {
+      const { validate } = setup({
+        services: {
+          web: {
+            image: "nginx:latest",
+            expose: [{
+              port: 80,
+              as: 80,
+              to: [{ global: true }],
+              http_options: {
+                proxy: { buffers_size: 4096 },
+              },
+            }],
+          },
+        },
+      });
+
+      expect(validate()).toContainEqual(expect.objectContaining({ keyword: "dependencies" }));
+    });
+
+    it("returns an error when a buffer field is present with 0", () => {
+      const { validate } = setup({
+        services: {
+          web: {
+            image: "nginx:latest",
+            expose: [{
+              port: 80,
+              as: 80,
+              to: [{ global: true }],
+              http_options: {
+                proxy: { buffers_number: 0, buffers_size: 4096 },
+              },
+            }],
+          },
+        },
+      });
+
+      expect(validate()).toContainEqual(expect.objectContaining({ keyword: "minimum" }));
     });
   });
 
@@ -2186,6 +2463,197 @@ describe(validateSDL.name, () => {
 
       expect(errors).toContainEqual(expect.objectContaining({
         message: expect.stringContaining("\"count\""),
+      }));
+    });
+  });
+
+  describe("reclamation validation", () => {
+    it.each(["24h", "720h", "8760h", "30m", "1s"])("accepts a valid min_window %j", (minWindow) => {
+      const { validate } = setup({ reclamation: { min_window: minWindow } });
+      expect(validate()).toBeUndefined();
+    });
+
+    it("accepts reclamation on a v2.0 SDL (version-agnostic)", () => {
+      const { validate } = setup({ version: "2.0", reclamation: { min_window: "720h" } });
+      expect(validate()).toBeUndefined();
+    });
+
+    it("accepts reclamation on a v2.1 SDL", () => {
+      const { validate } = setup({ version: "2.1", reclamation: { min_window: "30m" } });
+      expect(validate()).toBeUndefined();
+    });
+
+    it("returns no reclamation error when the block is absent", () => {
+      const { validate } = setup();
+      expect(validate()).toBeUndefined();
+    });
+
+    // The schema pattern is intentionally stricter than Go's `time.ParseDuration`:
+    // it rejects compound ("1h30m"), fractional ("1.5h"), sub-second units
+    // ("500ms"), signs, zero, and unitless values, leaving only whole s/m/h
+    // windows. Go stays the lenient layer (see go/sdl/reclamation.go).
+    it.each(["abc", "0s", "-1h", "100", "1h30m", "1.5h", "500ms"])("rejects an invalid min_window %j", (minWindow) => {
+      const { validate } = setup({ reclamation: { min_window: minWindow } });
+      expect(validate()).toContainEqual(expect.objectContaining({
+        instancePath: "/reclamation/min_window",
+        schemaPath: "#/properties/reclamation/properties/min_window/pattern",
+        keyword: "pattern",
+        message: expect.stringContaining("whole number followed by s, m, or h"),
+      }));
+    });
+  });
+
+  // Mirrors the Go SDL parser's interconnect cross-field rules
+  // (go/sdl/v2.go validateInterconnect + go/sdl/gpu.go parse-time
+  // guards). Without these TS checks, tenants using
+  // @akashnetwork/chain-sdk could broadcast SDLs that the Go CLI would
+  // have rejected outright. See docs/sdl-interconnect-spec.md.
+  describe("GPU interconnect validation", () => {
+    type InterconnectShape = unknown[] | { group: string };
+
+    function interconnectSetup(opts: {
+      interconnect?: InterconnectShape;
+      units?: number;
+      placementRequiresInterconnect?: boolean;
+    } = {}) {
+      const { interconnect, units = 1, placementRequiresInterconnect = true } = opts;
+      const placementAttrs: Record<string, string> = {};
+      if (placementRequiresInterconnect) placementAttrs["capabilities/gpu-interconnect"] = "true";
+
+      const gpuAttrs: Record<string, unknown> = { vendor: { nvidia: [{ model: "a100" }] } };
+      if (interconnect !== undefined) gpuAttrs.interconnect = interconnect;
+
+      return setup({
+        profiles: {
+          compute: {
+            web: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: { units, attributes: gpuAttrs },
+              },
+            },
+          },
+          placement: {
+            dcloud: {
+              attributes: placementAttrs,
+            },
+          },
+        },
+      });
+    }
+
+    it("accepts implicit `interconnect: []` under an interconnect-capable placement", () => {
+      const { validate } = interconnectSetup({ interconnect: [] });
+      expect(validate()).toBeUndefined();
+    });
+
+    it("accepts explicit `interconnect: { group: <name> }` under an interconnect-capable placement", () => {
+      const { validate } = interconnectSetup({ interconnect: { group: "pair0" } });
+      expect(validate()).toBeUndefined();
+    });
+
+    // units==0 + any interconnect opt-in is rejected by the schema-level
+    // gpuAttributesRequireUnitsGt0 rule (any attribute present requires
+    // units > 0), so the semantic validator never runs for that case.
+    // Pinning the schema's behavior here so a future schema relaxation
+    // doesn't silently open a hole.
+    it("rejects implicit `interconnect: []` when gpu.units is 0 (schema-level)", () => {
+      const { validate } = interconnectSetup({ interconnect: [], units: 0 });
+      expect(validate()).toContainEqual(expect.objectContaining({
+        schemaPath: expect.stringContaining("gpuAttributesRequireUnitsGt0"),
+      }));
+    });
+
+    it("rejects explicit `interconnect: { group }` when gpu.units is 0 (schema-level)", () => {
+      const { validate } = interconnectSetup({ interconnect: { group: "pair0" }, units: 0 });
+      expect(validate()).toContainEqual(expect.objectContaining({
+        schemaPath: expect.stringContaining("gpuAttributesRequireUnitsGt0"),
+      }));
+    });
+
+    it("rejects bare boolean `interconnect: true` (retired rc4 shape) at schema layer", () => {
+      const { validate } = interconnectSetup({ interconnect: true as unknown as InterconnectShape });
+      // The schema's `oneOf` doesn't match a bare boolean, so the
+      // semantic validator never runs.
+      expect(validate()).toContainEqual(expect.objectContaining({
+        instancePath: expect.stringContaining("interconnect"),
+      }));
+    });
+
+    it("rejects the reserved name `auto` written explicitly", () => {
+      const { validate } = interconnectSetup({ interconnect: { group: "auto" } });
+      expect(validate()).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining(`"auto"`),
+      }));
+    });
+
+    it("rejects an interconnect opt-in under a placement that does not require capabilities/gpu-interconnect=true", () => {
+      const { validate } = interconnectSetup({ interconnect: [], placementRequiresInterconnect: false });
+      expect(validate()).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining(`but placement does not require capabilities/gpu-interconnect=true`),
+      }));
+    });
+
+    it("rejects mixing implicit and explicit forms within one placement (rule 3)", () => {
+      // Two profiles in one placement: one uses `[]`, the other uses
+      // `{ group: ... }`. Rule 3 must reject.
+      const { validate } = setup({
+        services: {
+          worker: {
+            image: "nginx:latest",
+          },
+        },
+        profiles: {
+          compute: {
+            web: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: {
+                  units: 1,
+                  attributes: {
+                    vendor: { nvidia: [{ model: "a100" }] },
+                    interconnect: { group: "pair0" },
+                  },
+                },
+              },
+            },
+            worker: {
+              resources: {
+                cpu: { units: 1 },
+                memory: { size: "512Mi" },
+                storage: { size: "1Gi" },
+                gpu: {
+                  units: 1,
+                  attributes: {
+                    vendor: { nvidia: [{ model: "a100" }] },
+                    interconnect: [],
+                  },
+                },
+              },
+            },
+          },
+          placement: {
+            dcloud: {
+              attributes: { "capabilities/gpu-interconnect": "true" },
+              pricing: {
+                worker: { amount: "1000", denom: AKT_DENOM },
+              },
+            },
+          },
+        },
+        deployment: {
+          worker: {
+            dcloud: { count: 1, profile: "worker" },
+          },
+        },
+      });
+
+      expect(validate()).toContainEqual(expect.objectContaining({
+        message: expect.stringContaining("mixes implicit"),
       }));
     });
   });

@@ -1,3 +1,6 @@
+import { Int, bigIntFromJSON, bigIntFromPartial } from "../../encoding/customTypes/Int.ts";
+import { encodeBinary, decodeBinary } from "../../encoding/binaryEncoding.ts";
+import type * as _protos_akash_base_resources_v1beta4_resourcevalue from "../protos/akash/base/resources/v1beta4/resourcevalue.ts";
 import { LegacyDec } from "../../encoding/customTypes/LegacyDec.ts";
 import type * as _protos_akash_bme_v1_types from "../protos/akash/bme/v1/types.ts";
 import type * as _protos_akash_bme_v1_events from "../protos/akash/bme/v1/events.ts";
@@ -8,8 +11,31 @@ import type * as _protos_akash_oracle_v1_prices from "../protos/akash/oracle/v1/
 import type * as _protos_akash_oracle_v2_prices from "../protos/akash/oracle/v2/prices.ts";
 import type * as _protos_akash_oracle_v2_events from "../protos/akash/oracle/v2/events.ts";
 import type * as _protos_akash_oracle_v2_msgs from "../protos/akash/oracle/v2/msgs.ts";
+import type * as _protos_akash_sink_v1_types from "../protos/akash/sink/v1/types.ts";
+import type * as _protos_akash_sink_v1_params from "../protos/akash/sink/v1/params.ts";
 
 const p = {
+  "akash.base.resources.v1beta4.ResourceValue": Object.assign(function(value: any, transformType: 'encode' | 'decode') {
+    if (value == null) return;
+    const newValue = { ...value };
+    if (value.val != null) newValue.val = transformType === 'encode' ? encodeBinary(Int.encode(value.val)) : Int.decode(decodeBinary(value.val));
+    return newValue;
+  }, {
+    fromJSON(object: any) {
+      const newValue: any = {};
+      newValue.val = bigIntFromJSON(object.val);
+      return newValue;
+    },
+    toJSON(value: any) {
+      const newValue: any = {};
+      if (value.val != null) newValue.val = value.val.toString();
+      return newValue;
+    },
+    fromPartial(newValue: any) {
+      if (newValue.val != null) newValue.val = bigIntFromPartial(newValue.val);
+      return newValue;
+    },
+  }),
   "akash.bme.v1.CollateralRatio"(value: _protos_akash_bme_v1_types.CollateralRatio | undefined | null, transformType: 'encode' | 'decode') {
     if (value == null) return;
     const newValue = { ...value };
@@ -90,7 +116,25 @@ const p = {
     const newValue = { ...value };
     if (value.price != null) newValue.price = LegacyDec[transformType](value.price);
     return newValue;
+  },
+  "akash.sink.v1.ReporterPolicy"(value: _protos_akash_sink_v1_types.ReporterPolicy | undefined | null, transformType: 'encode' | 'decode') {
+    if (value == null) return;
+    const newValue = { ...value };
+    if (value.threshold != null) newValue.threshold = LegacyDec[transformType](value.threshold);
+    return newValue;
+  },
+  "akash.sink.v1.Params"(value: _protos_akash_sink_v1_params.Params | undefined | null, transformType: 'encode' | 'decode') {
+    if (value == null) return;
+    const newValue = { ...value };
+    if (value.reportersThreshold != null) newValue.reportersThreshold = LegacyDec[transformType](value.reportersThreshold);
+    return newValue;
   }
 };
 
 export const patches = p;
+
+export const typeOverrides = {
+  "akash.base.resources.v1beta4.ResourceValue": {
+    "val": "bigint"
+  }
+} as const;
