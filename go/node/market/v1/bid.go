@@ -24,7 +24,7 @@ func MakeBidID(id OrderID, provider sdk.AccAddress) BidID {
 // Equals method compares specific bid with provided bid
 func (id BidID) Equals(other BidID) bool {
 	return id.OrderID().Equals(other.OrderID()) &&
-		id.Provider == other.Provider
+		id.Provider == other.Provider && id.BSeq == other.BSeq
 }
 
 // LeaseID method returns lease details of bid
@@ -44,7 +44,15 @@ func (id BidID) OrderID() OrderID {
 
 // String method for consistent output.
 func (id BidID) String() string {
-	return fmt.Sprintf("%s/%s", id.OrderID().String(), id.Provider)
+	return fmt.Sprintf("%s/%s", id.OrderID(), id.providerPath())
+}
+
+// Sequence zero keeps the original bid account and lease payment keys.
+func (id BidID) providerPath() string {
+	if id.BSeq == 0 {
+		return id.Provider
+	}
+	return fmt.Sprintf("%s/%d", id.Provider, id.BSeq)
 }
 
 // GroupID method returns GroupID details with specific bid details
@@ -67,12 +75,6 @@ func (id BidID) Validate() error {
 	}
 	if id.Owner == id.Provider {
 		return sdkerrors.ErrConflict.Wrap("BidID: self-bid")
-	}
-
-	// BSeq is hardcoded to 0 for now. This will be lifted
-	// once multiple bids support enable
-	if id.BSeq != 0 {
-		return sdkerrors.ErrConflict.Wrap("BidID: invalid bseq")
 	}
 
 	return nil
