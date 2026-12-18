@@ -40,7 +40,7 @@ func ParseAccount(key string) (Account, error) {
 			return Account{}, module.ErrMalformedKey.Wrapf("malformed account key for deployment scope \"%s\"", key)
 		}
 	case ScopeBid:
-		if len(parts) != 5 {
+		if len(parts) != 5 && len(parts) != 6 {
 			return Account{}, module.ErrMalformedKey.Wrapf("malformed account key for bid scope \"%s\"", key)
 		}
 	default:
@@ -75,17 +75,17 @@ func ParsePayment(key string) (Payment, error) {
 
 	switch Scope(scope) {
 	case ScopeDeployment:
-		// scope/owner/dseq + gseq/oseq/provider = 6 parts
-		if len(parts) != 6 {
+		// scope/owner/dseq + gseq/oseq/provider[/bseq]
+		if len(parts) != 6 && len(parts) != 7 {
 			return Payment{}, module.ErrMalformedKey.Wrapf("malformed payment key for deployment scope \"%s\"", key)
 		}
 		aidParts = 2
 	case ScopeBid:
-		// scope/owner/dseq/gseq/oseq/provider + gseq/oseq/provider = 9 parts
-		if len(parts) != 9 {
+		// scope/owner/dseq/gseq/oseq/provider[/bseq] + gseq/oseq/provider
+		if len(parts) != 9 && len(parts) != 10 {
 			return Payment{}, module.ErrMalformedKey.Wrapf("malformed payment key for bid scope \"%s\"", key)
 		}
-		aidParts = 5
+		aidParts = len(parts) - 4
 	default:
 		return Payment{}, module.ErrMalformedKey.Wrapf("invalid payment scope \"%s\"", key)
 	}
@@ -134,7 +134,7 @@ func (obj *Account) ValidateBasic() error {
 			return module.ErrInvalidID.Wrap("invalid xid format")
 		}
 	case ScopeBid:
-		if len(parts) != 5 {
+		if len(parts) != 5 && len(parts) != 6 {
 			return module.ErrInvalidID.Wrap("invalid xid format")
 		}
 	default:
@@ -152,11 +152,7 @@ func (obj *Account) ValidateBasic() error {
 	}
 
 	if obj.Scope == ScopeBid {
-		parts = parts[2:]
-		err = validateBidScope(parts)
-		if err != nil {
-			return err
-		}
+		return validateBidScope(parts[2:])
 	}
 
 	return nil
@@ -169,19 +165,18 @@ func (obj *Payment) ValidateBasic() error {
 	}
 
 	parts := strings.Split(obj.XID, "/")
-	if len(parts) != 3 {
+	if obj.AID.Scope == ScopeBid && len(parts) != 3 {
 		return module.ErrInvalidID.Wrap("invalid xid format")
 	}
 
-	err = validateBidScope(parts)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return validateBidScope(parts)
 }
 
 func validateBidScope(parts []string) error {
+	if len(parts) != 3 && len(parts) != 4 {
+		return module.ErrInvalidID.Wrap("invalid xid format")
+	}
+
 	_, err := strconv.ParseUint(parts[0], 10, 32)
 	if err != nil {
 		return module.ErrInvalidID.Wrapf("invalid xid/gseq: %s", err.Error())
@@ -195,6 +190,14 @@ func validateBidScope(parts []string) error {
 	_, err = sdk.AccAddressFromBech32(parts[2])
 	if err != nil {
 		return module.ErrInvalidID.Wrapf("invalid xid/provider: %s", err.Error())
+	}
+
+	if len(parts) == 4 {
+		// Zero is encoded by omitting the suffix. Reject aliases such as /01.
+		_, err := strconv.ParseUint(parts[3], 10, 32)
+		if err != nil || strings.HasPrefix(parts[3], "0") {
+			return module.ErrInvalidID.Wrap("invalid xid/bseq")
+		}
 	}
 
 	return nil
