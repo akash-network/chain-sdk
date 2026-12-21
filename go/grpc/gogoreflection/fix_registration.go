@@ -44,6 +44,10 @@ var (
 	}
 
 	importsToFix = map[string][]string{}
+
+	importsRegisteredAs = map[string]string{
+		"github.com/gogo/protobuf/gogoproto/gogo.proto": "gogoproto/gogo.proto",
+	}
 )
 
 // fixRegistration is required because certain files register themselves in a way
@@ -82,7 +86,12 @@ func init() {
 			gogoproto.RegisterType(fproto.msg, fproto.protoType)
 		}
 
-		gogoproto.RegisterFile(fix.protoFile, kproto.FileDescriptor(fix.protoFile))
+		raw, err := fixImports(kproto.FileDescriptor(fix.protoFile))
+		if err != nil {
+			panic(err)
+		}
+
+		gogoproto.RegisterFile(fix.protoFile, raw)
 	}
 
 	for registeredAs, imports := range importsToFix {
@@ -93,6 +102,23 @@ func init() {
 			}
 		}
 	}
+}
+
+// fixImports rewrites imports to the path the dependency is registered with,
+// otherwise the merged registry cannot resolve them
+func fixImports(raw []byte) ([]byte, error) {
+	fd, err := decodeFileDesc(raw)
+	if err != nil {
+		return nil, err
+	}
+
+	for i, dep := range fd.Dependency {
+		if registeredAs, ok := importsRegisteredAs[dep]; ok {
+			fd.Dependency[i] = registeredAs
+		}
+	}
+
+	return compress(fd)
 }
 
 // compress compresses the given file descriptor
