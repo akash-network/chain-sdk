@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
@@ -27,11 +28,7 @@ var (
 
 // LeasePath return lease path of given lease id for queries
 func LeasePath(id LeaseID) string {
-	return fmt.Sprintf("%s/%s/%s", leasePath, orderParts(id.OrderID()), id.Provider)
-}
-
-func orderParts(id OrderID) string {
-	return fmt.Sprintf("%s/%v/%v/%v", id.Owner, id.DSeq, id.GSeq, id.OSeq)
+	return fmt.Sprintf("%s/%s", leasePath, id)
 }
 
 // ParseOrderPath returns orderID details with provided queries, and return
@@ -57,7 +54,7 @@ func ParseOrderPath(parts []string) (OrderID, error) {
 // ParseBidPath returns bidID details with provided queries, and return
 // error if occurred due to wrong query
 func ParseBidPath(parts []string) (BidID, error) {
-	if len(parts) < 5 {
+	if len(parts) != 5 && len(parts) != 6 {
 		return BidID{}, ErrInvalidPath
 	}
 
@@ -71,7 +68,15 @@ func ParseBidPath(parts []string) (BidID, error) {
 		return BidID{}, err
 	}
 
-	return MakeBidID(oid, provider), nil
+	bid := MakeBidID(oid, provider)
+	if len(parts) == 6 {
+		seq, err := strconv.ParseUint(parts[5], 10, 32)
+		if err != nil || strings.HasPrefix(parts[5], "0") {
+			return BidID{}, ErrInvalidPath
+		}
+		bid.BSeq = uint32(seq)
+	}
+	return bid, nil
 }
 
 // ParseLeasePath returns leaseID details with provided queries, and return
