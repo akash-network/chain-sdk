@@ -87,6 +87,8 @@ type client struct {
 	cclient ctypes.QueryClient
 	tlsCfg  *tls.Config
 	opts    clientOptions
+
+	transport *http.Transport
 }
 
 type reqClient struct {
@@ -173,6 +175,11 @@ func NewClient(ctx context.Context, addr sdk.Address, opts ...ClientOption) (Cli
 		cl.tlsCfg.ServerName = fmt.Sprintf("mtls.%s", uri.Hostname())
 	} else {
 		cl.tlsCfg.ServerName = uri.Hostname()
+	}
+
+	cl.transport = &http.Transport{
+		TLSClientConfig: cl.tlsCfg,
+		IdleConnTimeout: 90 * time.Second,
 	}
 
 	return cl, nil
@@ -325,9 +332,7 @@ func (c *client) NewReqClient(ctx context.Context) ReqClient {
 	}
 
 	httpClient := &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig: c.tlsCfg,
-		},
+		Transport: c.transport,
 		// Never follow redirects
 		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
 			return http.ErrUseLastResponse
