@@ -87,6 +87,8 @@ type client struct {
 	cclient ctypes.QueryClient
 	tlsCfg  *tls.Config
 	opts    clientOptions
+
+	transport *http.Transport
 }
 
 type reqClient struct {
@@ -175,6 +177,11 @@ func NewClient(ctx context.Context, addr sdk.Address, opts ...ClientOption) (Cli
 		cl.tlsCfg.ServerName = uri.Hostname()
 	}
 
+	cl.transport = &http.Transport{
+		TLSClientConfig: cl.tlsCfg,
+		IdleConnTimeout: 90 * time.Second,
+	}
+
 	return cl, nil
 }
 
@@ -227,18 +234,27 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 		if owner, err = sdk.AccAddressFromBech32(leaf.Subject.CommonName); err == nil {
 			// 1. CommonName in issuer and Subject must match and be as Bech32 format
 			if leaf.Subject.CommonName != leaf.Issuer.CommonName {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidCN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidCN,
+				}
 			}
 
 			// 2. serial number must be in
 			if leaf.SerialNumber == nil {
-				return atls.CertificateInvalidError{Cert: leaf, Reason: atls.InvalidSN}
+				return atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.InvalidSN,
+				}
 			}
 
 			// 3. look up the certificate on the chain
 			onChainCert, _, err := c.opts.certQuerier.GetAccountCertificate(c.ctx, owner, leaf.SerialNumber)
 			if err != nil {
-				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Expired}, err)
+				return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+					Cert:   leaf,
+					Reason: atls.Expired,
+				}, err)
 			}
 
 			roots := x509.NewCertPool()
@@ -250,7 +266,10 @@ func (c *client) verifyPeerCertificate(certificates [][]byte, _ [][]*x509.Certif
 
 	// Verify with the possibly adjusted options (on-chain).
 	if _, err := leaf.Verify(opts); err != nil {
-		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{Cert: leaf, Reason: atls.Verify}, err)
+		return fmt.Errorf("%w: (%w)", atls.CertificateInvalidError{
+			Cert:   leaf,
+			Reason: atls.Verify,
+		}, err)
 	}
 
 	return nil
@@ -313,9 +332,7 @@ func (c *client) NewReqClient(ctx context.Context) ReqClient {
 	}
 
 	httpClient := &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig: c.tlsCfg,
-		},
+		Transport: c.transport,
 		// Never follow redirects
 		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
 			return http.ErrUseLastResponse
@@ -899,4 +916,3 @@ func parseCloseMessage(msg string) string {
 
 	return ""
 }
-

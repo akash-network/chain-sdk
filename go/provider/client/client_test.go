@@ -4,10 +4,12 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/gorilla/websocket"
@@ -36,6 +38,7 @@ func TestNewClientWithProviderURL(t *testing.T) {
 		require.Equal(t, addr, c.addr)
 		require.NotNil(t, c.host)
 		require.NotNil(t, c.tlsCfg)
+		require.Positive(t, c.transport.IdleConnTimeout)
 	})
 
 	t.Run("options are executed", func(t *testing.T) {
@@ -77,6 +80,31 @@ func TestNewClientWithProviderURL(t *testing.T) {
 		require.Empty(t, c.opts.token) // Should be empty when no token provided
 	})
 
+}
+
+func TestLeaseStatusReusesConnection(t *testing.T) {
+	var connections atomic.Int32
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("{}"))
+	}))
+	srv.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			connections.Add(1)
+		}
+	}
+	srv.Start()
+	defer srv.Close()
+
+	ctx := context.Background()
+	cl, err := NewClient(ctx, sdk.AccAddress{}, WithProviderURL(srv.URL))
+	require.NoError(t, err)
+
+	lid := testLeaseID()
+	for range 2 {
+		_, err := cl.LeaseStatus(ctx, lid)
+		require.NoError(t, err)
+	}
+	require.Equal(t, int32(1), connections.Load())
 }
 
 // captureQueryServer spins up an httptest.NewTLSServer that records the query
