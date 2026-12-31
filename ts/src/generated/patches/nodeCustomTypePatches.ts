@@ -13,6 +13,7 @@ import type * as _protos_akash_oracle_v2_events from "../protos/akash/oracle/v2/
 import type * as _protos_akash_oracle_v2_msgs from "../protos/akash/oracle/v2/msgs.ts";
 import type * as _protos_akash_sink_v1_types from "../protos/akash/sink/v1/types.ts";
 import type * as _protos_akash_sink_v1_params from "../protos/akash/sink/v1/params.ts";
+import type * as _protos_akash_verification_v1_msg from "../protos/akash/verification/v1/msg.ts";
 
 const p = {
   "akash.base.resources.v1beta4.ResourceValue": Object.assign(function(value: any, transformType: 'encode' | 'decode') {
@@ -127,6 +128,12 @@ const p = {
     if (value == null) return;
     const newValue = { ...value };
     if (value.reportersThreshold != null) newValue.reportersThreshold = LegacyDec[transformType](value.reportersThreshold);
+    return newValue;
+  },
+  "akash.verification.v1.MsgSlashProviderBond"(value: _protos_akash_verification_v1_msg.MsgSlashProviderBond | undefined | null, transformType: 'encode' | 'decode') {
+    if (value == null) return;
+    const newValue = { ...value };
+    if (value.slashFraction != null) newValue.slashFraction = LegacyDec[transformType](value.slashFraction);
     return newValue;
   }
 };

@@ -10,6 +10,7 @@ import { EventPriceData } from "../protos/akash/oracle/v2/events.ts";
 import { MsgAddPriceEntry } from "../protos/akash/oracle/v2/msgs.ts";
 import { ReporterPolicy } from "../protos/akash/sink/v1/types.ts";
 import { Params } from "../protos/akash/sink/v1/params.ts";
+import { MsgSlashProviderBond } from "../protos/akash/verification/v1/msg.ts";
 
 import { expect, describe, it } from "vitest";
 import { patches } from "./nodeCustomTypePatches.ts";
@@ -76,6 +77,10 @@ const messageTypes: Record<string, MessageSchema> = {
   "akash.sink.v1.Params": {
     type: Params,
     fields: [{name: "reportersThreshold",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
+  },
+  "akash.verification.v1.MsgSlashProviderBond": {
+    type: MsgSlashProviderBond,
+    fields: [{name: "slashFraction",kind: "scalar",scalarType: 9,customType: "LegacyDec",},],
   },
 };
 describe("nodeCustomTypePatches.ts", () => {
